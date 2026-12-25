@@ -19,6 +19,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Nombres estables para relaciones polimórficas (pagos).
+        \Illuminate\Database\Eloquent\Relations\Relation::morphMap(['recharge' => \App\Models\Recharge::class]);
         //
     }
 }

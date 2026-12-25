@@ -17,6 +17,10 @@ class PricingSeeder extends Seeder
             }
         }
 
+        foreach (\App\Models\CreditPackage::INITIAL as $i => [$price, $credits]) {
+            \App\Models\CreditPackage::firstOrCreate(['price_bs' => $price, 'credits' => $credits], ['name' => "$credits créditos", 'sort_order' => $i]);
+        }
+
         PlatformSetting::firstOrCreate(['key' => 'credit_value_bs'], ['value' => '2.00', 'type' => 'decimal', 'description' => 'Valor comercial de 1 crédito en Bs']);
     }
 }

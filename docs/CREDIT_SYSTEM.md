@@ -40,3 +40,19 @@
 | Destacar CV | 10 |
 
 **Valor del crédito:** `platform_settings.credit_value_bs`, inicialmente Bs 2,00, editable por administración.
+
+## Recargas (Fase 8)
+
+1. El profesional elige un paquete activo (`credit_packages`) y ve las instrucciones y el QR de pago (`payment_instructions`, `payment_qr_path`, editables por administración).
+2. Paga y envía su comprobante con el número de transacción. Se crea un `recharges` con una **copia** del precio y los créditos, y un `payments` pendiente con el comprobante en disco privado.
+3. Administración verifica el depósito y **aprueba**: en una transacción se bloquea el pago, se acredita con la clave `recharge:{id}`, la recarga pasa a `approved` y se audita. Aprobar dos veces no acredita dos veces. O **rechaza** con motivo: no se acredita nada.
+
+**Pagos duplicados:**
+- El número de transacción normalizado (sin espacios ni guiones, en mayúsculas) es único por método. Al rechazar o cancelar se libera, para que pueda reenviarse correctamente.
+- Máximo `recharge_max_pending` (3) recargas en revisión por profesional, y 10 solicitudes por hora.
+
+**Comprobantes:** solo los ven el dueño y administración (`/pagos/{id}/comprobante`).
+
+**Diseño:** la tabla `payments` es genérica (relación polimórfica `payable`) y la reutilizará la compra de Premium (F9). Así se evita duplicar `recharge_payments`.
+
+Una pasarela de pago automática podrá reemplazar el paso 3 en el futuro sin cambiar la billetera.

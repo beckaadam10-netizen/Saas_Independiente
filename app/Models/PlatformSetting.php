@@ -23,6 +23,9 @@ class PlatformSetting extends Model
         'hiring_confirmation_hours' => ['value' => '24', 'type' => 'int', 'description' => 'Horas que tiene el profesional elegido para confirmar o rechazar'],
         'hiring_refund_policy' => ['value' => 'claim_review', 'type' => 'string', 'description' => 'Devolución al cancelar una contratación: claim_review | auto_if_client_cancels | never'],
         'hiring_auto_refund_hours' => ['value' => '2', 'type' => 'int', 'description' => 'Con auto_if_client_cancels: horas desde la confirmación en que la cancelación del cliente devuelve los créditos'],
+        'recharge_max_pending' => ['value' => '3', 'type' => 'int', 'description' => 'Recargas en revisión simultáneas por profesional'],
+        'payment_instructions' => ['value' => 'Configura en Administración > Recargas los datos de la cuenta bancaria.', 'type' => 'string', 'description' => 'Instrucciones de pago (banco, titular, número de cuenta)'],
+        'payment_qr_path' => ['value' => '', 'type' => 'string', 'description' => 'Imagen del QR de pago (disco público)'],
         'credit_value_bs' => ['value' => '2.00', 'type' => 'decimal', 'description' => 'Valor comercial de 1 crédito en Bs'],
         'certifications_max_items' => ['value' => '20', 'type' => 'int', 'description' => 'Máximo de certificaciones por profesional'],
     ];

@@ -25,10 +25,15 @@ MySQL 8 en producción (MariaDB 10.4 en desarrollo local), `utf8mb4`. Llaves for
 | `wallet_transactions` | Libro de créditos de solo inserción | `idempotency_key` única; CHECK `balance_before + amount = balance_after` y `amount <> 0` |
 | `pricing_rules` | Tarifas en créditos con vigencia | Versionadas por `code` (`valid_from`/`valid_to`) |
 | `credit_refunds` | Devoluciones | Única por cobro (`charge_transaction_id`) y por movimiento de devolución |
+| `credit_packages` | Paquetes de recarga configurables | Precio `DECIMAL`; los cambios no afectan recargas existentes |
+| `payments` | Pagos con comprobante (polimórfico: recargas, Premium) | Único por objeto pagado; `(method, reference_key)` único contra pagos duplicados |
+| `recharges` | Recarga solicitada (copia de paquete, estado) | `wallet_transaction_id` único: se acredita una sola vez |
 | `professional_specialties` | Especialidades de cada profesional | Par único (`prof_specialty_unique`); límite configurable `specialties_max_free` |
+
+**Decisión:** `recharge_payments` se generalizó en `payments` (polimórfica), para reutilizarla en Premium sin duplicar tablas.
 
 **Decisión:** no se creó `user_profiles`. Los datos del cliente (nombre, teléfono) caben en `users`, y su ubicación llega en la Fase 4. Crear la tabla ahora sería redundante.
 
 ## Planificado (fases siguientes)
 
-`credit_packages`, `recharges`, `recharge_payments` (F8) · `premium_plans`, `premium_subscriptions`, `premium_benefits` (F9) · `promotions`, `promotion_campaigns` (F10) · `reviews`, `complaints`, `notifications` (F5–F11).
+`premium_plans`, `premium_subscriptions`, `premium_benefits` (F9) · `promotions`, `promotion_campaigns` (F10) · `reviews`, `complaints`, `notifications` (F5–F11).

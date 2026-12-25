@@ -11,7 +11,7 @@ Cada fase se entrega con pruebas automáticas y documentación. No se avanza con
 | 5 | Solicitudes y ofertas | HIRING_FLOW | ✅ |
 | 6 | Contrataciones (confirmación y cobro único) | HIRING_FLOW | ✅ |
 | 7 | Billetera y libro de créditos | CREDIT_SYSTEM | ✅ |
-| 8 | Recargas con comprobante y aprobación | CREDIT_SYSTEM | Pendiente |
+| 8 | Recargas con comprobante y aprobación | CREDIT_SYSTEM | ✅ |
 | 9 | Plan Anual Premium | PREMIUM_PLAN | Pendiente |
 | 10 | Promociones y motor de posicionamiento | BUSINESS_RULES | Pendiente |
 | 11 | Panel administrativo | API | Pendiente |

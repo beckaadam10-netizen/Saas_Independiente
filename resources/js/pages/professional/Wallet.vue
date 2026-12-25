@@ -2,7 +2,8 @@
 import LedgerTable, { type LedgerRow } from '@/components/LedgerTable.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { formatBs } from '@/lib/format';
-import { Head } from '@inertiajs/vue3';
+import { Button } from '@/components/ui/button';
+import { Head, Link } from '@inertiajs/vue3';
 import { Coins } from 'lucide-vue-next';
 
 defineProps<{
@@ -24,7 +25,7 @@ defineProps<{
                     <p class="text-3xl font-semibold">{{ balance }} {{ balance === 1 ? 'crédito' : 'créditos' }}</p>
                     <p class="text-xs text-muted-foreground">1 crédito = {{ formatBs(creditValueBs) }} · Los créditos no vencen y no son transferibles ni retirables.</p>
                 </div>
-                <span class="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">Recargas: próximamente</span>
+                <Button as-child><Link :href="route('professional.recharges')">Recargar créditos</Link></Button>
             </section>
 
             <section class="space-y-2">

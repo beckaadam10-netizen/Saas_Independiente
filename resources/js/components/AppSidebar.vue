@@ -4,7 +4,7 @@ import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { Briefcase, Handshake, Inbox, MapPin, Search, Shapes, Shield, Tag, UserRound, Wallet } from 'lucide-vue-next';
+import { Briefcase, Handshake, Inbox, MapPin, Search, Shapes, Shield, Receipt, Tag, UserRound, Wallet } from 'lucide-vue-next';
 import { computed } from 'vue';
 import AppLogo from './AppLogo.vue';
 
@@ -17,6 +17,7 @@ const mainNavItems = computed<NavItem[]>(() => {
             return [
                 { title: 'Administración', href: '/admin', icon: Shield },
                 { title: 'Catálogo', href: '/admin/catalogo', icon: Shapes },
+                { title: 'Pagos', href: '/admin/pagos', icon: Receipt },
                 { title: 'Billeteras', href: '/admin/billeteras', icon: Wallet },
                 { title: 'Tarifas', href: '/admin/tarifas', icon: Tag },
             ];

@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\Admin\CatalogController;
+use App\Http\Controllers\Admin\PaymentAdminController;
 use App\Http\Controllers\Admin\WalletAdminController;
+use App\Http\Controllers\PaymentProofController;
+use App\Http\Controllers\Professional\RechargeController;
 use App\Http\Controllers\Professional\WalletController;
 use App\Http\Controllers\Client\NearbyController;
 use App\Http\Controllers\Client\ServiceRequestController;
@@ -54,6 +57,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('solicitudes/{id}/rechazar', [RequestFeedController::class, 'decline'])->name('requests.decline');
         Route::get('contrataciones', [HiringController::class, 'professionalIndex'])->name('hirings');
         Route::get('billetera', WalletController::class)->name('wallet');
+        Route::get('recargas', [RechargeController::class, 'index'])->name('recharges');
+        Route::post('recargas', [RechargeController::class, 'store'])->middleware('throttle:10,60')->name('recharges.store');
+        Route::post('recargas/{id}/cancelar', [RechargeController::class, 'cancel'])->name('recharges.cancel');
         Route::get('zonas', [ServiceAreaController::class, 'edit'])->name('areas.edit');
         Route::post('zonas', [ServiceAreaController::class, 'storeArea'])->name('areas.store');
         Route::delete('zonas/{area}', [ServiceAreaController::class, 'destroyArea'])->name('areas.destroy');
@@ -64,6 +70,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     Route::get('solicitudes/fotos/{attachment}', RequestAttachmentController::class)->name('requests.attachment');
+    Route::get('pagos/{payment}/comprobante', PaymentProofController::class)->name('payments.proof');
 
     // Acciones sobre una contratación (cliente o profesional que sean parte; se verifica en el controlador).
     Route::post('contrataciones/{id}/iniciar', [HiringController::class, 'start'])->name('hirings.start');
@@ -80,6 +87,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('billeteras/{user}', [WalletAdminController::class, 'show'])->name('admin.wallets.show');
         Route::post('billeteras/{user}/movimientos', [WalletAdminController::class, 'adjust'])->name('admin.wallets.adjust');
         Route::post('movimientos/{transaction}/devolver', [WalletAdminController::class, 'refund'])->name('admin.transactions.refund');
+        Route::get('pagos', [PaymentAdminController::class, 'index'])->name('admin.payments');
+        Route::post('pagos/{payment}/aprobar', [PaymentAdminController::class, 'approve'])->name('admin.payments.approve');
+        Route::post('pagos/{payment}/rechazar', [PaymentAdminController::class, 'reject'])->name('admin.payments.reject');
+        Route::post('paquetes', [PaymentAdminController::class, 'savePackage'])->name('admin.packages.store');
+        Route::put('paquetes/{package}', [PaymentAdminController::class, 'savePackage'])->name('admin.packages.update');
+        Route::post('instrucciones-pago', [PaymentAdminController::class, 'saveInstructions'])->name('admin.payment_instructions');
         Route::get('tarifas', [WalletAdminController::class, 'tariffs'])->name('admin.tariffs');
         Route::put('tarifas/{code}', [WalletAdminController::class, 'updateTariff'])->name('admin.tariffs.update');
         Route::put('valor-credito', [WalletAdminController::class, 'updateCreditValue'])->name('admin.credit_value');

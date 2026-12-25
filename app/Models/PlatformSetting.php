@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
+
+/**
+ * Parámetros configurables por administración. Los valores por defecto viven
+ * en DEFAULTS y se usan mientras el administrador no los cambie.
+ */
+class PlatformSetting extends Model
+{
+    public const DEFAULTS = [
+        'portfolio_max_items_free' => ['value' => '6', 'type' => 'int', 'description' => 'Máximo de fotos de portafolio (cuenta gratuita)'],
+        'certifications_max_items' => ['value' => '20', 'type' => 'int', 'description' => 'Máximo de certificaciones por profesional'],
+    ];
+
+    protected $fillable = ['key', 'value', 'type', 'description'];
+
+    public static function get(string $key): mixed
+    {
+        $row = Cache::remember("setting:$key", 300, fn () => static::where('key', $key)->first()?->only(['value', 'type']));
+        $row ??= self::DEFAULTS[$key] ?? throw new \InvalidArgumentException("Parámetro desconocido: $key");
+
+        return match ($row['type']) {
+            'int' => (int) $row['value'],
+            'bool' => filter_var($row['value'], FILTER_VALIDATE_BOOLEAN),
+            'json' => json_decode($row['value'], true),
+            default => $row['value'], // string y decimal se devuelven como texto exacto
+        };
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(fn (self $s) => Cache::forget("setting:{$s->key}"));
+        static::deleted(fn (self $s) => Cache::forget("setting:{$s->key}"));
+    }
+}

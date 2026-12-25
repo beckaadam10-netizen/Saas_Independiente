@@ -1,10 +1,13 @@
 <?php
 
+use App\Http\Controllers\Professional\ProfileController;
+use App\Http\Controllers\Professional\ProfileItemsController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', fn () => Inertia::render('Welcome'))->name('home');
+Route::get('profesionales/{profile}', [ProfileController::class, 'show'])->name('professionals.show');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     // Punto de entrada único: lleva a cada usuario al inicio de su rol.
@@ -14,9 +17,23 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('cliente', fn () => Inertia::render('client/Home'))->name('client.home');
     });
 
-    Route::middleware('role:professional')->group(function () {
-        Route::get('profesional', fn () => Inertia::render('professional/Home'))->name('professional.home');
+    Route::middleware('role:professional')->prefix('profesional')->name('professional.')->group(function () {
+        Route::get('/', fn () => Inertia::render('professional/Home'))->name('home');
+        Route::get('perfil', [ProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('perfil', [ProfileController::class, 'update'])->name('profile.update');
+        Route::post('perfil/foto', [ProfileController::class, 'updatePhoto'])->name('profile.photo');
+
+        Route::post('experiencias', [ProfileItemsController::class, 'storeExperience'])->name('experiences.store');
+        Route::put('experiencias/{experience}', [ProfileItemsController::class, 'updateExperience'])->name('experiences.update');
+        Route::delete('experiencias/{experience}', [ProfileItemsController::class, 'destroyExperience'])->name('experiences.destroy');
+        Route::post('certificaciones', [ProfileItemsController::class, 'storeCertification'])->name('certifications.store');
+        Route::delete('certificaciones/{certification}', [ProfileItemsController::class, 'destroyCertification'])->name('certifications.destroy');
+        Route::post('portafolio', [ProfileItemsController::class, 'storePortfolio'])->name('portfolio.store');
+        Route::delete('portafolio/{item}', [ProfileItemsController::class, 'destroyPortfolio'])->name('portfolio.destroy');
     });
+
+    // Dueño o administrador (se verifica en el controlador).
+    Route::get('certificaciones/{certification}/archivo', [ProfileItemsController::class, 'certificationFile'])->name('certifications.file');
 
     Route::middleware('role:admin')->prefix('admin')->group(function () {
         Route::get('/', fn () => Inertia::render('admin/Home'))->name('admin.home');

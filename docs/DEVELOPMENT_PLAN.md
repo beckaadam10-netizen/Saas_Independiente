@@ -5,7 +5,7 @@ Cada fase se entrega con pruebas automáticas y documentación. No se avanza con
 | Fase | Contenido | Documento | Estado |
 |---|---|---|---|
 | 1 | Arquitectura, autenticación, roles, auditoría | ARCHITECTURE, BUSINESS_RULES, SECURITY (base) | ✅ |
-| 2 | Usuarios y perfiles, CV, experiencia, certificaciones, portafolio | DATABASE | Pendiente |
+| 2 | Usuarios y perfiles, CV, experiencia, certificaciones, portafolio | DATABASE | ✅ |
 | 3 | Categorías y especialidades administrables | DATABASE | Pendiente |
 | 4 | Geolocalización, zonas de atención, disponibilidad | GEOLOCATION | Pendiente |
 | 5 | Solicitudes y ofertas | HIRING_FLOW | Pendiente |

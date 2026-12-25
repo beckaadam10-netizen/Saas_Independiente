@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Enums\UserRole;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -46,7 +47,12 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
         ]);
         $user->role = UserRole::from($request->role);
-        $user->save();
+        DB::transaction(function () use ($user) {
+            $user->save();
+            if ($user->isProfessional()) {
+                $user->professionalProfile()->create([]);
+            }
+        });
 
         event(new Registered($user));
 

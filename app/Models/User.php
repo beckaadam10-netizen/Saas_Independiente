@@ -50,6 +50,11 @@ class User extends Authenticatable
         return $this->role === UserRole::Client;
     }
 
+    public function professionalProfile(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(ProfessionalProfile::class);
+    }
+
     public function isSuspended(): bool
     {
         return $this->suspended_at !== null;

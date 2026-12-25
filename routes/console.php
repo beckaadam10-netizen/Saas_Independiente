@@ -45,6 +45,7 @@ Artisan::command('app:create-admin {email} {--name=Administrador} {--password=}'
 
 // Vence solicitudes abiertas cuyo plazo pasó (y sus ofertas pendientes).
 Artisan::command('requests:expire', function (\App\Services\ServiceRequestService $service) {
+    $this->info('Selecciones liberadas por falta de confirmación: '.app(\App\Services\HiringService::class)->releaseOverdueSelections());
     $this->info('Solicitudes vencidas: '.$service->expireDue());
 })->purpose('Vence solicitudes sin oferta elegida');
 

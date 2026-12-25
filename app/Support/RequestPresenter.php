@@ -2,7 +2,11 @@
 
 namespace App\Support;
 
+use App\Enums\HiringStatus;
 use App\Enums\OfferStatus;
+use App\Enums\RequestStatus;
+use App\Models\ProfessionalProfile;
+use App\Models\ServiceHiring;
 use App\Models\ServiceOffer;
 use App\Models\ServiceRequest;
 use App\Models\ServiceRequestAttachment;
@@ -42,6 +46,8 @@ final class RequestPresenter
             'photos' => self::photos($r),
             'can_cancel' => $r->status->isCancellableByClient(),
             'can_select' => $r->status->isOpen(),
+            'confirmation_due_at' => $r->confirmation_due_at?->toIso8601String(),
+            'hiring' => $r->hiring ? self::hiringForClient($r->hiring) : null,
             'offers' => $r->offers
                 ->whereIn('status', [OfferStatus::Pending, OfferStatus::Selected])
                 ->sortBy(fn (ServiceOffer $o) => [$o->status === OfferStatus::Selected ? 0 : 1, (float) $o->amount])
@@ -68,7 +74,7 @@ final class RequestPresenter
      * El profesional ve la ubicación APROXIMADA, una distancia redondeada y
      * solo el nombre de pila del cliente. Nunca la dirección ni el contacto.
      */
-    public static function forProfessional(ServiceRequest $r, ?ServiceOffer $myOffer, bool $withDetails): array
+    public static function forProfessional(ServiceRequest $r, ?ServiceOffer $myOffer, bool $withDetails, ?ProfessionalProfile $profile = null): array
     {
         $data = self::base($r) + [
             'client_first_name' => strtok((string) $r->client?->name, ' ') ?: 'Cliente',
@@ -84,11 +90,59 @@ final class RequestPresenter
         if ($withDetails) {
             $data['approx_location'] = GeoService::approximate($r->lat, $r->lng);
             $data['photos'] = self::photos($r);
+            $data['selected_for_me'] = $myOffer !== null && $r->selected_offer_id === $myOffer->id && $r->status === RequestStatus::AwaitingProfessionalConfirmation;
+            $data['confirmation_due_at'] = $data['selected_for_me'] ? $r->confirmation_due_at?->toIso8601String() : null;
+            // Solo con una contratación confirmada CON ESTE profesional se revelan contacto y dirección exacta.
+            $hiring = $r->hiring;
+            $data['hiring'] = ($hiring && $profile && $hiring->professional_profile_id === $profile->id) ? self::hiringForProfessional($hiring) : null;
         } else {
             unset($data['description']);
             $data['excerpt'] = mb_strimwidth($r->description, 0, 140, '…');
         }
 
         return $data;
+    }
+
+    private static function hiringBase(ServiceHiring $h): array
+    {
+        return [
+            'id' => $h->id,
+            'status' => $h->status->value,
+            'status_label' => $h->status->label(),
+            'agreed_amount' => (string) $h->agreed_amount,
+            'confirmed_at' => $h->confirmed_at->toIso8601String(),
+            'cancellation_reason' => $h->cancellation_reason,
+            'can_start' => $h->status === HiringStatus::Confirmed,
+            'can_complete' => $h->status->isActive(),
+            'can_cancel' => $h->status->isActive(),
+        ];
+    }
+
+    /** El cliente ve el contacto del profesional una vez confirmada la contratación. */
+    public static function hiringForClient(ServiceHiring $h): array
+    {
+        $h->loadMissing('professional.user');
+
+        return array_merge(self::hiringBase($h), [
+            'can_start' => false, // iniciar el trabajo es solo del profesional
+            'contact' => ['name' => $h->professional->user->name, 'phone' => $h->professional->user->phone, 'profile_id' => $h->professional->id],
+        ]);
+    }
+
+    /** El profesional ve nombre completo, teléfono, dirección y ubicación EXACTA del cliente. */
+    public static function hiringForProfessional(ServiceHiring $h): array
+    {
+        $h->loadMissing(['client', 'request.category']);
+
+        return self::hiringBase($h) + [
+            'credits_charged' => $h->credits_charged,
+            'request' => ['id' => $h->request->id, 'title' => $h->request->title, 'category' => $h->request->category?->name],
+            'contact' => [
+                'name' => $h->client->name,
+                'phone' => $h->client->phone,
+                'address' => $h->request->address_label,
+                'location' => ['lat' => $h->request->lat, 'lng' => $h->request->lng],
+            ],
+        ];
     }
 }

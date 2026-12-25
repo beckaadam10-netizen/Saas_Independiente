@@ -20,6 +20,9 @@ class PlatformSetting extends Model
         'request_default_radius_km' => ['value' => '10', 'type' => 'int', 'description' => 'Radio de búsqueda por defecto de una solicitud (km)'],
         'request_max_radius_km' => ['value' => '50', 'type' => 'int', 'description' => 'Radio de búsqueda máximo de una solicitud (km)'],
         'request_max_attachments' => ['value' => '4', 'type' => 'int', 'description' => 'Máximo de fotos por solicitud'],
+        'hiring_confirmation_hours' => ['value' => '24', 'type' => 'int', 'description' => 'Horas que tiene el profesional elegido para confirmar o rechazar'],
+        'hiring_refund_policy' => ['value' => 'claim_review', 'type' => 'string', 'description' => 'Devolución al cancelar una contratación: claim_review | auto_if_client_cancels | never'],
+        'hiring_auto_refund_hours' => ['value' => '2', 'type' => 'int', 'description' => 'Con auto_if_client_cancels: horas desde la confirmación en que la cancelación del cliente devuelve los créditos'],
         'credit_value_bs' => ['value' => '2.00', 'type' => 'decimal', 'description' => 'Valor comercial de 1 crédito en Bs'],
         'certifications_max_items' => ['value' => '20', 'type' => 'int', 'description' => 'Máximo de certificaciones por profesional'],
     ];

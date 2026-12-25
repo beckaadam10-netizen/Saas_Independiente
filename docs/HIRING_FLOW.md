@@ -30,6 +30,26 @@ Hay **una oferta por profesional por solicitud** (índice único). Si vuelve a o
 | Vencimiento: `request_expiration_hours` (72 h), con la tarea `requests:expire` cada 15 min | `routes/console.php` |
 | Límites anti-spam: 10 solicitudes por hora y 30 ofertas por minuto | `routes/web.php` |
 
-## Fase 6 (pendiente)
+## Fase 6: confirmación y cobro (implementada)
 
-Cuando el profesional confirma, se verifica el saldo y se descuentan los créditos de la contratación en la misma transacción. El cobro ocurre una sola vez por contratación y nunca deja el saldo negativo. Luego la solicitud pasa a `confirmed` y se habilitan la dirección y el contacto. Si el profesional rechaza, no se cobra y el cliente puede elegir otra oferta.
+| Regla | Dónde |
+|---|---|
+| El profesional elegido ve "Te eligieron", el costo vigente (`PricingRule::creditsFor('hiring_confirmed')`) y su saldo | `RequestFeedController::show` |
+| **Confirmar** es una sola transacción: se bloquea la solicitud, se debitan los créditos (`hiring:request:{id}`), se crea `service_hirings`, la solicitud pasa a `confirmed` y se rechazan las demás ofertas. Si algo falla, no queda nada | `HiringService::confirm` |
+| **Sin cobro doble:** `service_hirings.service_request_id` es único, la clave de idempotencia del cobro es única, y confirmar dos veces devuelve la misma contratación | migración + servicio |
+| **Saldo insuficiente:** no se cobra ni cambia nada; la oferta sigue elegida para que el profesional recargue y confirme dentro del plazo | `InsufficientCreditsException` |
+| **Rechazar** no cobra: la oferta pasa a `withdrawn`, la solicitud vuelve a `receiving_offers` y el cliente elige otra | `HiringService::decline` |
+| **Sin respuesta** en `hiring_confirmation_hours` (24 h): se libera igual que un rechazo | `requests:expire` → `releaseOverdueSelections` |
+| **Contacto:** solo con contratación confirmada y solo para sus dos partes. El cliente ve nombre y teléfono del profesional; el profesional ve nombre completo, teléfono, dirección y ubicación exacta del cliente | `RequestPresenter::hiringFor*` |
+| **Ciclo:** `confirmed` → `in_progress` (solo el profesional) → `completed` (cualquiera de los dos). La solicitud refleja el mismo estado | `HiringService::start/complete` |
+| **Cancelar** una contratación activa (cualquiera de los dos, con motivo) | `HiringService::cancel` |
+
+### Política de devolución al cancelar (`hiring_refund_policy`)
+
+| Valor | Efecto |
+|---|---|
+| `claim_review` (**por defecto**) | No hay devolución automática. Se devuelve solo si un reclamo es revisado y aprobado (F11; hoy administración puede devolver desde Billeteras) |
+| `auto_if_client_cancels` | Se devuelve automáticamente si cancela el **cliente** dentro de `hiring_auto_refund_hours` (2 h) desde la confirmación |
+| `never` | Nunca se devuelve |
+
+Toda devolución es un movimiento compensatorio y ocurre una sola vez por cobro.

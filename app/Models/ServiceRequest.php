@@ -36,6 +36,7 @@ class ServiceRequest extends Model
             'needed_on' => 'date:Y-m-d',
             'expires_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'confirmation_due_at' => 'datetime',
             'radius_km' => 'integer',
         ];
     }
@@ -63,6 +64,11 @@ class ServiceRequest extends Model
     public function offers(): HasMany
     {
         return $this->hasMany(ServiceOffer::class);
+    }
+
+    public function hiring(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(ServiceHiring::class);
     }
 
     public function selectedOffer(): BelongsTo

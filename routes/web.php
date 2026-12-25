@@ -6,6 +6,7 @@ use App\Http\Controllers\Professional\WalletController;
 use App\Http\Controllers\Client\NearbyController;
 use App\Http\Controllers\Client\ServiceRequestController;
 use App\Http\Controllers\Professional\RequestFeedController;
+use App\Http\Controllers\HiringController;
 use App\Http\Controllers\RequestAttachmentController;
 use App\Http\Controllers\Professional\ProfileController;
 use App\Http\Controllers\Professional\ServiceAreaController;
@@ -49,6 +50,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('solicitudes/{id}', [RequestFeedController::class, 'show'])->whereNumber('id')->name('requests.show');
         Route::post('solicitudes/{id}/oferta', [RequestFeedController::class, 'offer'])->middleware('throttle:30,1')->name('requests.offer');
         Route::delete('solicitudes/{id}/oferta', [RequestFeedController::class, 'withdraw'])->name('requests.withdraw');
+        Route::post('solicitudes/{id}/confirmar', [RequestFeedController::class, 'confirm'])->middleware('throttle:20,1')->name('requests.confirm');
+        Route::post('solicitudes/{id}/rechazar', [RequestFeedController::class, 'decline'])->name('requests.decline');
+        Route::get('contrataciones', [HiringController::class, 'professionalIndex'])->name('hirings');
         Route::get('billetera', WalletController::class)->name('wallet');
         Route::get('zonas', [ServiceAreaController::class, 'edit'])->name('areas.edit');
         Route::post('zonas', [ServiceAreaController::class, 'storeArea'])->name('areas.store');
@@ -60,6 +64,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     Route::get('solicitudes/fotos/{attachment}', RequestAttachmentController::class)->name('requests.attachment');
+
+    // Acciones sobre una contratación (cliente o profesional que sean parte; se verifica en el controlador).
+    Route::post('contrataciones/{id}/iniciar', [HiringController::class, 'start'])->name('hirings.start');
+    Route::post('contrataciones/{id}/completar', [HiringController::class, 'complete'])->name('hirings.complete');
+    Route::post('contrataciones/{id}/cancelar', [HiringController::class, 'cancel'])->name('hirings.cancel');
 
     // Dueño o administrador (se verifica en el controlador).
     Route::get('certificaciones/{certification}/archivo', [ProfileItemsController::class, 'certificationFile'])->name('certifications.file');

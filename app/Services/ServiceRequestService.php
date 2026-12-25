@@ -159,6 +159,7 @@ class ServiceRequestService
             $offer->save();
             $request->selected_offer_id = $offer->id;
             $request->status = RequestStatus::AwaitingProfessionalConfirmation;
+            $request->confirmation_due_at = now()->addHours(PlatformSetting::get('hiring_confirmation_hours'));
             $request->save();
 
             $this->audit->record('request.offer_selected', $request, null, ['offer_id' => $offer->id, 'amount' => (string) $offer->amount]);

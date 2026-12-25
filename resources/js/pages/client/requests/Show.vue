@@ -4,6 +4,7 @@ import StatusBadge from '@/components/StatusBadge.vue';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { formatBs, formatDate } from '@/lib/format';
+import HiringActions from '@/components/HiringActions.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { BadgeCheck, UserRound } from 'lucide-vue-next';
 
@@ -15,7 +16,9 @@ const props = defineProps<{
     request: {
         id: number; title: string; description: string; category: string; specialty: string | null; budget: string; needed_on: string | null;
         status: string; status_label: string; location: { label: string | null }; radius_km: number; photos: string[];
-        can_cancel: boolean; can_select: boolean; offers: Offer[];
+        can_cancel: boolean; can_select: boolean; offers: Offer[]; confirmation_due_at: string | null;
+        hiring: { id: number; status: string; status_label: string; agreed_amount: string; cancellation_reason: string | null;
+            can_start: boolean; can_complete: boolean; can_cancel: boolean; contact: { name: string; phone: string | null; profile_id: number } } | null;
     };
 }>();
 const page = usePage();
@@ -53,8 +56,22 @@ function cancel() {
                 <a v-for="src in request.photos" :key="src" :href="src" target="_blank" rel="noopener"><img :src="src" alt="Foto de la solicitud" class="aspect-square w-full rounded-lg border object-cover" /></a>
             </div>
 
-            <section class="space-y-3">
-                <h2 class="font-semibold">Ofertas ({{ request.offers.length }})</h2>
+            <section v-if="request.hiring" class="space-y-3 rounded-xl border-2 border-emerald-500 p-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-semibold">Contratación confirmada</h2>
+                    <StatusBadge :status="request.hiring.status" :label="request.hiring.status_label" />
+                </div>
+                <div class="grid gap-1 text-sm">
+                    <p><span class="text-muted-foreground">Profesional:</span> <Link :href="route('professionals.show', request.hiring.contact.profile_id)" class="underline">{{ request.hiring.contact.name }}</Link></p>
+                    <p v-if="request.hiring.contact.phone"><span class="text-muted-foreground">Teléfono:</span> <a :href="`tel:${request.hiring.contact.phone}`" class="underline">{{ request.hiring.contact.phone }}</a></p>
+                    <p><span class="text-muted-foreground">Precio acordado:</span> {{ formatBs(request.hiring.agreed_amount) }}</p>
+                    <p class="text-xs text-muted-foreground">Coordina directamente con el profesional y págale a él. Metaline no cobra ni administra el pago del servicio.</p>
+                </div>
+                <p v-if="request.hiring.cancellation_reason" class="text-sm text-muted-foreground">Motivo de cancelación: {{ request.hiring.cancellation_reason }}</p>
+                <HiringActions :hiring="request.hiring" />
+            </section>
+
+            <section v-else class="space-y-3">                <h2 class="font-semibold">Ofertas ({{ request.offers.length }})</h2>
                 <InputError :message="(page.props.errors as Record<string, string>)?.offer" />
                 <p v-if="!request.offers.length" class="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
                     Todavía no hay ofertas. Los profesionales cercanos ya pueden ver tu solicitud.
@@ -78,7 +95,7 @@ function cancel() {
                         <p v-if="o.message" class="mt-2 text-sm">{{ o.message }}</p>
                         <div class="mt-3 flex justify-end">
                             <Button v-if="request.can_select && o.status === 'pending'" size="sm" @click="select(o)">Elegir esta oferta</Button>
-                            <span v-else-if="o.status === 'selected'" class="text-sm font-medium">Elegida · esperando confirmación del profesional</span>
+                            <span v-else-if="o.status === 'selected'" class="text-sm font-medium">Elegida · esperando confirmación del profesional{{ request.confirmation_due_at ? ' (hasta el ' + formatDate(request.confirmation_due_at) + ')' : '' }}</span>
                         </div>
                     </li>
                 </ul>

@@ -20,6 +20,7 @@ MySQL 8 en producción (MariaDB 10.4 en desarrollo local), `utf8mb4`. Llaves for
 | `service_requests` | Solicitudes del cliente (presupuesto `DECIMAL`, ubicación exacta privada, radio, estado, vencimiento) | `client_id`/`status`/`selected_offer_id` no asignables; `selected_offer_id` con FK a `service_offers` |
 | `service_request_attachments` | Fotos de la solicitud (disco privado) | Máx. `request_max_attachments` |
 | `service_offers` | Ofertas de profesionales (`amount` `DECIMAL`, estado) | Única por (solicitud, profesional): `offer_request_pro_unique` |
+| `service_hirings` | Contratación confirmada (precio acordado, créditos cobrados, estado, cancelación) | Única por solicitud, por oferta y por movimiento de cobro (`wallet_transaction_id`) |
 | `wallets` | Una billetera por profesional | `user_id` único; `balance` UNSIGNED (nunca negativo); solo `WalletService` la modifica |
 | `wallet_transactions` | Libro de créditos de solo inserción | `idempotency_key` única; CHECK `balance_before + amount = balance_after` y `amount <> 0` |
 | `pricing_rules` | Tarifas en créditos con vigencia | Versionadas por `code` (`valid_from`/`valid_to`) |
@@ -30,4 +31,4 @@ MySQL 8 en producción (MariaDB 10.4 en desarrollo local), `utf8mb4`. Llaves for
 
 ## Planificado (fases siguientes)
 
-`service_hirings` (F6) · `credit_packages`, `recharges`, `recharge_payments` (F8) · `premium_plans`, `premium_subscriptions`, `premium_benefits` (F9) · `promotions`, `promotion_campaigns` (F10) · `reviews`, `complaints`, `notifications` (F5–F11).
+`credit_packages`, `recharges`, `recharge_payments` (F8) · `premium_plans`, `premium_subscriptions`, `premium_benefits` (F9) · `promotions`, `promotion_campaigns` (F10) · `reviews`, `complaints`, `notifications` (F5–F11).

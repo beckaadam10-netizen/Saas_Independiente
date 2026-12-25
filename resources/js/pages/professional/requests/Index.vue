@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import StatusBadge from '@/components/StatusBadge.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { formatBs, formatKm, timeAgo } from '@/lib/format';
+import { formatBs, formatDate, formatKm, timeAgo } from '@/lib/format';
 import { Head, Link } from '@inertiajs/vue3';
 
 interface Row {
     id: number; title: string; excerpt: string; category: string; budget: string; distance_km: number | null; client_first_name: string;
     created_at: string; my_offer: { amount: string; status: string; status_label: string } | null;
 }
-defineProps<{ requests: { data: Row[] }; ready: boolean }>();
+defineProps<{ requests: { data: Row[] }; ready: boolean; selections: { id: number; title: string; confirmation_due_at: string | null }[] }>();
 </script>
 
 <template>
@@ -16,6 +16,15 @@ defineProps<{ requests: { data: Row[] }; ready: boolean }>();
     <AppLayout :breadcrumbs="[{ title: 'Solicitudes', href: '/profesional/solicitudes' }]">
         <div class="flex flex-1 flex-col gap-4 p-4">
             <h1 class="text-xl font-semibold">Solicitudes cerca de ti</h1>
+            <div v-if="selections.length" class="space-y-2 rounded-xl border-2 border-primary p-4">
+                <p class="font-semibold">Te eligieron: confirma para quedarte con el trabajo</p>
+                <ul class="space-y-1 text-sm">
+                    <li v-for="s in selections" :key="s.id">
+                        <Link :href="route('professional.requests.show', s.id)" class="underline">{{ s.title }}</Link>
+                        <span v-if="s.confirmation_due_at" class="text-muted-foreground"> · responde antes del {{ formatDate(s.confirmation_due_at) }}</span>
+                    </li>
+                </ul>
+            </div>
             <div v-if="!ready" class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
                 Para recibir solicitudes necesitas: marcarte como <Link :href="route('professional.profile.edit')" class="underline">disponible</Link>, elegir
                 <Link :href="route('professional.profile.edit')" class="underline">especialidades</Link> y definir al menos una

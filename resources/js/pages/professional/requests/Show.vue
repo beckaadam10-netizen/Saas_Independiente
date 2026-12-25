@@ -7,7 +7,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { formatBs, formatDate, formatKm } from '@/lib/format';
-import { Head, router, useForm } from '@inertiajs/vue3';
+import HiringActions from '@/components/HiringActions.vue';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 const props = defineProps<{
@@ -15,7 +16,11 @@ const props = defineProps<{
         id: number; title: string; description: string; category: string; specialty: string | null; budget: string; needed_on: string | null;
         status: string; status_label: string; client_first_name: string; distance_km: number | null; approx_location: { lat: number; lng: number };
         photos: string[]; my_offer: { amount: string; message: string | null; status: string; status_label: string } | null;
+        selected_for_me: boolean; confirmation_due_at: string | null;
+        hiring: { id: number; status: string; status_label: string; agreed_amount: string; can_start: boolean; can_complete: boolean; can_cancel: boolean;
+            contact: { name: string; phone: string | null; address: string | null } } | null;
     };
+    confirmation: { credits: number | null; balance: number } | null;
 }>();
 
 const canEdit = computed(() => !props.request.my_offer || ['pending', 'withdrawn'].includes(props.request.my_offer.status));
@@ -31,6 +36,14 @@ function submit() {
 }
 function withdraw() {
     if (confirm('¿Retirar tu oferta?')) router.delete(route('professional.requests.withdraw', props.request.id), keep);
+}
+function confirmHiring() {
+    if (confirm(`Se descontarán ${props.confirmation?.credits} créditos de tu billetera. ¿Confirmas que realizarás el trabajo?`)) {
+        router.post(route('professional.requests.confirm', props.request.id), {}, keep);
+    }
+}
+function declineHiring() {
+    if (confirm('¿Rechazar esta contratación? No se descontarán créditos.')) router.post(route('professional.requests.decline', props.request.id), {}, keep);
 }
 const marker = computed(() => [{ ...props.request.approx_location, label: 'Ubicación aproximada' }]);
 </script>
@@ -59,7 +72,33 @@ const marker = computed(() => [{ ...props.request.approx_location, label: 'Ubica
             <div class="h-56"><MapView :center="request.approx_location" :markers="marker" :zoom="13" label="Ubicación aproximada de la solicitud" /></div>
             <p class="-mt-3 text-xs text-muted-foreground">Ubicación aproximada. La dirección y el contacto se comparten al confirmar la contratación.</p>
 
-            <section class="space-y-3 rounded-xl border p-4">
+            <section v-if="request.selected_for_me && confirmation" class="space-y-3 rounded-xl border-2 border-primary p-4">
+                <h2 class="text-lg font-semibold">¡El cliente te eligió!</h2>
+                <p class="text-sm">Confirma si realizarás el trabajo por {{ formatBs(request.my_offer?.amount) }}. Al confirmar se descuentan <strong>{{ confirmation.credits }} créditos</strong> y verás los datos de contacto del cliente.</p>
+                <p class="text-sm">Tu saldo: <strong>{{ confirmation.balance }} créditos</strong><span v-if="request.confirmation_due_at"> · Responde antes del {{ formatDate(request.confirmation_due_at) }}</span></p>
+                <p v-if="confirmation.credits !== null && confirmation.balance < confirmation.credits" class="text-sm text-red-700 dark:text-red-400">
+                    No te alcanzan los créditos. <Link :href="route('professional.wallet')" class="underline">Ve a tu billetera</Link> para recargar.
+                </p>
+                <div class="flex gap-2">
+                    <Button :disabled="confirmation.credits === null || confirmation.balance < confirmation.credits" @click="confirmHiring">Confirmar y usar {{ confirmation.credits }} créditos</Button>
+                    <Button variant="outline" @click="declineHiring">Rechazar</Button>
+                </div>
+            </section>
+
+            <section v-if="request.hiring" class="space-y-3 rounded-xl border-2 border-emerald-500 p-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-semibold">Contratación</h2>
+                    <StatusBadge :status="request.hiring.status" :label="request.hiring.status_label" />
+                </div>
+                <div class="grid gap-1 text-sm">
+                    <p><span class="text-muted-foreground">Cliente:</span> {{ request.hiring.contact.name }}</p>
+                    <p v-if="request.hiring.contact.phone"><span class="text-muted-foreground">Teléfono:</span> <a :href="`tel:${request.hiring.contact.phone}`" class="underline">{{ request.hiring.contact.phone }}</a></p>
+                    <p v-if="request.hiring.contact.address"><span class="text-muted-foreground">Dirección:</span> {{ request.hiring.contact.address }}</p>
+                    <p><span class="text-muted-foreground">Precio acordado:</span> {{ formatBs(request.hiring.agreed_amount) }}</p>
+                </div>
+                <HiringActions :hiring="request.hiring" />
+            </section>
+            <section v-if="!request.hiring" class="space-y-3 rounded-xl border p-4">
                 <div class="flex items-center justify-between">
                     <h2 class="font-semibold">Tu oferta</h2>
                     <StatusBadge v-if="request.my_offer" :status="request.my_offer.status" :label="request.my_offer.status_label" />

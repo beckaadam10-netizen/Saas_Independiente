@@ -57,6 +57,20 @@ class GeoService
         return "($r * 2 * ASIN(LEAST(1, SQRT(POW(SIN(RADIANS($latCol - ?) / 2), 2) + COS(RADIANS(?)) * COS(RADIANS($latCol)) * POW(SIN(RADIANS($lngCol - ?) / 2), 2)))))";
     }
 
+    /** Haversine entre dos pares de columnas (sin parámetros), en km. */
+    public static function columnDistanceSql(string $latA, string $lngA, string $latB, string $lngB): string
+    {
+        $r = self::EARTH_RADIUS_KM;
+
+        return "($r * 2 * ASIN(LEAST(1, SQRT(POW(SIN(RADIANS($latB - $latA) / 2), 2) + COS(RADIANS($latA)) * COS(RADIANS($latB)) * POW(SIN(RADIANS($lngB - $lngA) / 2), 2)))))";
+    }
+
+    /** Distancia mostrable: redondeada a 0,5 km (mínimo 0,5) para no permitir triangular. */
+    public static function displayDistance(float $km): float
+    {
+        return max(0.5, round($km * 2) / 2);
+    }
+
     /**
      * Profesionales disponibles cuya zona de atención cubre el punto,
      * opcionalmente filtrados por especialidades, ordenados por distancia.

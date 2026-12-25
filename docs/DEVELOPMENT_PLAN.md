@@ -8,7 +8,7 @@ Cada fase se entrega con pruebas automáticas y documentación. No se avanza con
 | 2 | Usuarios y perfiles, CV, experiencia, certificaciones, portafolio | DATABASE | ✅ |
 | 3 | Categorías y especialidades administrables | DATABASE | ✅ |
 | 4 | Geolocalización, zonas de atención, disponibilidad | GEOLOCATION | ✅ |
-| 5 | Solicitudes y ofertas | HIRING_FLOW | Pendiente |
+| 5 | Solicitudes y ofertas | HIRING_FLOW | ✅ |
 | 6 | Contrataciones (confirmación y cobro único) | HIRING_FLOW | Pendiente |
 | 7 | Billetera y libro de créditos | CREDIT_SYSTEM | Pendiente |
 | 8 | Recargas con comprobante y aprobación | CREDIT_SYSTEM | Pendiente |

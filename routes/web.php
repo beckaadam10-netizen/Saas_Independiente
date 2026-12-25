@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\Admin\CatalogController;
 use App\Http\Controllers\Client\NearbyController;
+use App\Http\Controllers\Client\ServiceRequestController;
+use App\Http\Controllers\Professional\RequestFeedController;
+use App\Http\Controllers\RequestAttachmentController;
 use App\Http\Controllers\Professional\ProfileController;
 use App\Http\Controllers\Professional\ServiceAreaController;
 use App\Services\CatalogService;
@@ -21,6 +24,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('cliente', fn (CatalogService $catalog) => Inertia::render('client/Home', ['categories' => $catalog->activeTree()]))->name('client.home');
         Route::get('cliente/cerca', [NearbyController::class, 'index'])->name('client.nearby');
         Route::put('cliente/ubicacion', [NearbyController::class, 'updateLocation'])->name('client.location');
+        Route::get('cliente/solicitudes', [ServiceRequestController::class, 'index'])->name('client.requests.index');
+        Route::get('cliente/solicitudes/nueva', [ServiceRequestController::class, 'create'])->name('client.requests.create');
+        Route::post('cliente/solicitudes', [ServiceRequestController::class, 'store'])->middleware('throttle:10,60')->name('client.requests.store');
+        Route::get('cliente/solicitudes/{id}', [ServiceRequestController::class, 'show'])->whereNumber('id')->name('client.requests.show');
+        Route::post('cliente/solicitudes/{id}/ofertas/{offer}/elegir', [ServiceRequestController::class, 'select'])->name('client.requests.select');
+        Route::post('cliente/solicitudes/{id}/cancelar', [ServiceRequestController::class, 'cancel'])->name('client.requests.cancel');
     });
 
     Route::middleware('role:professional')->prefix('profesional')->name('professional.')->group(function () {
@@ -34,6 +43,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('experiencias/{experience}', [ProfileItemsController::class, 'destroyExperience'])->name('experiences.destroy');
         Route::post('certificaciones', [ProfileItemsController::class, 'storeCertification'])->name('certifications.store');
         Route::delete('certificaciones/{certification}', [ProfileItemsController::class, 'destroyCertification'])->name('certifications.destroy');
+        Route::get('solicitudes', [RequestFeedController::class, 'index'])->name('requests.index');
+        Route::get('solicitudes/{id}', [RequestFeedController::class, 'show'])->whereNumber('id')->name('requests.show');
+        Route::post('solicitudes/{id}/oferta', [RequestFeedController::class, 'offer'])->middleware('throttle:30,1')->name('requests.offer');
+        Route::delete('solicitudes/{id}/oferta', [RequestFeedController::class, 'withdraw'])->name('requests.withdraw');
         Route::get('zonas', [ServiceAreaController::class, 'edit'])->name('areas.edit');
         Route::post('zonas', [ServiceAreaController::class, 'storeArea'])->name('areas.store');
         Route::delete('zonas/{area}', [ServiceAreaController::class, 'destroyArea'])->name('areas.destroy');
@@ -42,6 +55,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('portafolio',[ProfileItemsController::class, 'storePortfolio'])->name('portfolio.store');
         Route::delete('portafolio/{item}', [ProfileItemsController::class, 'destroyPortfolio'])->name('portfolio.destroy');
     });
+
+    Route::get('solicitudes/fotos/{attachment}', RequestAttachmentController::class)->name('requests.attachment');
 
     // Dueño o administrador (se verifica en el controlador).
     Route::get('certificaciones/{certification}/archivo', [ProfileItemsController::class, 'certificationFile'])->name('certifications.file');

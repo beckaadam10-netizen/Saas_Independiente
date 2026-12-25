@@ -6,6 +6,7 @@ use App\Services\AuditLogger;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Validator;
 
 // Los administradores no se registran por la web: se crean desde el servidor.
@@ -41,3 +42,10 @@ Artisan::command('app:create-admin {email} {--name=Administrador} {--password=}'
 
     return 0;
 })->purpose('Crea una cuenta de administrador');
+
+// Vence solicitudes abiertas cuyo plazo pasó (y sus ofertas pendientes).
+Artisan::command('requests:expire', function (\App\Services\ServiceRequestService $service) {
+    $this->info('Solicitudes vencidas: '.$service->expireDue());
+})->purpose('Vence solicitudes sin oferta elegida');
+
+Schedule::command('requests:expire')->everyFifteenMinutes()->withoutOverlapping();

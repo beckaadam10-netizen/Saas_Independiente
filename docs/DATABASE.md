@@ -17,10 +17,13 @@ MySQL 8 en producción (MariaDB 10.4 en desarrollo local), `utf8mb4`. Llaves for
 | `specialties` | Especialidad dentro de una categoría | Nombre único por categoría; en uso no se borra |
 | `service_areas` | Zonas de atención (centro + radio en km) | Límite y radio máximo configurables; coordenadas dentro de Bolivia |
 | `professional_availabilities` | Horario semanal | Franjas sin inversión ni solapamiento |
+| `service_requests` | Solicitudes del cliente (presupuesto `DECIMAL`, ubicación exacta privada, radio, estado, vencimiento) | `client_id`/`status`/`selected_offer_id` no asignables; `selected_offer_id` con FK a `service_offers` |
+| `service_request_attachments` | Fotos de la solicitud (disco privado) | Máx. `request_max_attachments` |
+| `service_offers` | Ofertas de profesionales (`amount` `DECIMAL`, estado) | Única por (solicitud, profesional): `offer_request_pro_unique` |
 | `professional_specialties` | Especialidades de cada profesional | Par único (`prof_specialty_unique`); límite configurable `specialties_max_free` |
 
 **Decisión:** no se creó `user_profiles`. Los datos del cliente (nombre, teléfono) caben en `users`, y su ubicación llega en la Fase 4. Crear la tabla ahora sería redundante.
 
 ## Planificado (fases siguientes)
 
-`service_requests`, `service_request_attachments`, `service_offers` (F5) · `service_hirings` (F6) · `wallets`, `wallet_transactions`, `pricing_rules`, `credit_refunds` (F7) · `credit_packages`, `recharges`, `recharge_payments` (F8) · `premium_plans`, `premium_subscriptions`, `premium_benefits` (F9) · `promotions`, `promotion_campaigns` (F10) · `reviews`, `complaints`, `notifications` (F5–F11).
+`service_hirings` (F6) · `wallets`, `wallet_transactions`, `pricing_rules`, `credit_refunds` (F7) · `credit_packages`, `recharges`, `recharge_payments` (F8) · `premium_plans`, `premium_subscriptions`, `premium_benefits` (F9) · `promotions`, `promotion_campaigns` (F10) · `reviews`, `complaints`, `notifications` (F5–F11).

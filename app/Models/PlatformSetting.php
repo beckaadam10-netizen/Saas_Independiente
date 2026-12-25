@@ -16,6 +16,10 @@ class PlatformSetting extends Model
         'specialties_max_free' => ['value' => '5', 'type' => 'int', 'description' => 'Máximo de especialidades por profesional (cuenta gratuita)'],
         'service_areas_max' => ['value' => '3', 'type' => 'int', 'description' => 'Máximo de zonas de atención por profesional'],
         'service_area_max_radius_km' => ['value' => '50', 'type' => 'int', 'description' => 'Radio máximo de una zona de atención (km)'],
+        'request_expiration_hours' => ['value' => '72', 'type' => 'int', 'description' => 'Horas hasta que vence una solicitud sin oferta elegida'],
+        'request_default_radius_km' => ['value' => '10', 'type' => 'int', 'description' => 'Radio de búsqueda por defecto de una solicitud (km)'],
+        'request_max_radius_km' => ['value' => '50', 'type' => 'int', 'description' => 'Radio de búsqueda máximo de una solicitud (km)'],
+        'request_max_attachments' => ['value' => '4', 'type' => 'int', 'description' => 'Máximo de fotos por solicitud'],
         'certifications_max_items' => ['value' => '20', 'type' => 'int', 'description' => 'Máximo de certificaciones por profesional'],
     ];
 

@@ -1,0 +1,49 @@
+<script setup lang="ts">
+import NavMain from '@/components/NavMain.vue';
+import NavUser from '@/components/NavUser.vue';
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+import { type NavItem, type SharedData } from '@/types';
+import { Link, usePage } from '@inertiajs/vue3';
+import { Briefcase, Search, Shield } from 'lucide-vue-next';
+import { computed } from 'vue';
+import AppLogo from './AppLogo.vue';
+
+const page = usePage<SharedData>();
+
+// El menú depende del rol; el backend igual protege cada ruta con role:.
+const mainNavItems = computed<NavItem[]>(() => {
+    switch (page.props.auth.user?.role) {
+        case 'admin':
+            return [{ title: 'Administración', href: '/admin', icon: Shield }];
+        case 'professional':
+            return [{ title: 'Panel profesional', href: '/profesional', icon: Briefcase }];
+        default:
+            return [{ title: 'Inicio', href: '/cliente', icon: Search }];
+    }
+});
+</script>
+
+<template>
+    <Sidebar collapsible="icon" variant="inset">
+        <SidebarHeader>
+            <SidebarMenu>
+                <SidebarMenuItem>
+                    <SidebarMenuButton size="lg" as-child>
+                        <Link :href="route('dashboard')">
+                            <AppLogo />
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+            </SidebarMenu>
+        </SidebarHeader>
+
+        <SidebarContent>
+            <NavMain :items="mainNavItems" />
+        </SidebarContent>
+
+        <SidebarFooter>
+            <NavUser />
+        </SidebarFooter>
+    </Sidebar>
+    <slot />
+</template>

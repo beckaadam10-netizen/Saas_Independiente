@@ -1,0 +1,43 @@
+<?php
+
+use App\Enums\UserRole;
+use App\Models\User;
+use App\Services\AuditLogger;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
+
+// Los administradores no se registran por la web: se crean desde el servidor.
+Artisan::command('app:create-admin {email} {--name=Administrador} {--password=}', function (AuditLogger $audit) {
+    $data = [
+        'email' => strtolower($this->argument('email')),
+        'name' => $this->option('name'),
+        'password' => $this->option('password') ?: $this->secret('Contraseña (mín. 12 caracteres)'),
+    ];
+
+    $validator = Validator::make($data, [
+        'email' => 'required|email|unique:users,email',
+        'name' => 'required|string|max:255',
+        'password' => 'required|string|min:12',
+    ]);
+    if ($validator->fails()) {
+        foreach ($validator->errors()->all() as $error) {
+            $this->error($error);
+        }
+
+        return 1;
+    }
+
+    DB::transaction(function () use ($data, $audit) {
+        $user = new User(['name' => $data['name'], 'email' => $data['email'], 'password' => Hash::make($data['password'])]);
+        $user->role = UserRole::Admin;
+        $user->email_verified_at = now();
+        $user->save();
+        $audit->record('admin.created', $user, null, ['email' => $user->email]);
+    });
+
+    $this->info("Administrador {$data['email']} creado.");
+
+    return 0;
+})->purpose('Crea una cuenta de administrador');

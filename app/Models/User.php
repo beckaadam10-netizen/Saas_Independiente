@@ -32,6 +32,8 @@ class User extends Authenticatable
             'password' => 'hashed',
             'role' => UserRole::class,
             'suspended_at' => 'datetime',
+            'location_lat' => 'float',
+            'location_lng' => 'float',
         ];
     }
 

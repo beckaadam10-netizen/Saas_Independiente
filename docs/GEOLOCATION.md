@@ -1,0 +1,25 @@
+# Geolocalización
+
+**Mapas:** Leaflet con mosaicos de OpenStreetMap, gratis y sin clave. En producción, con mucho tráfico, conviene usar un proveedor de mosaicos con acuerdo de uso, porque los servidores públicos de OSM tienen límites.
+
+## Datos
+
+| Dato | Dónde | Notas |
+|---|---|---|
+| Ubicación del cliente | `users.location_lat/lng/label` | Punto de partida para buscar y para las solicitudes (F5) |
+| Zonas de atención | `service_areas` (centro + `radius_km`) | Máx. `service_areas_max` (3) zonas y `service_area_max_radius_km` (50 km), configurables |
+| Horario | `professional_availabilities` (día ISO 1–7, desde y hasta) | Sin franjas invertidas ni superpuestas |
+
+Solo se aceptan coordenadas dentro del recuadro de Bolivia (`config/marketplace.php`).
+
+## Búsqueda (`GeoService::professionalsCovering`)
+
+Devuelve a los profesionales cuya zona cubre el punto, es decir, cuya distancia de haversine al centro de la zona es menor o igual al radio. Además deben estar disponibles (`is_available`), no estar suspendidos y, si se filtra, tener la especialidad pedida. Se ordenan por distancia: la distancia se calcula en SQL y, si el profesional tiene varias zonas que cubren el punto, se usa la menor.
+
+La Fase 10 agregará el motor de posicionamiento (calificaciones, verificación, Premium, promociones) sobre este resultado. Ese motor reordena, pero nunca agrega profesionales que no cubran el punto.
+
+## Privacidad
+
+- **Ubicaciones aproximadas:** a nadie se le muestra el punto exacto de otra persona. `GeoService::approximate` lleva el punto al centro de una celda de 0,01° (~1,1 km). Es determinístico, así que repetir consultas no permite promediar y deducir el punto exacto.
+- **Distancias redondeadas:** se muestran redondeadas a 0,5 km, para que no se pueda triangular.
+- **Dirección exacta del cliente:** solo se compartirá con el profesional después de confirmar la contratación (F6).

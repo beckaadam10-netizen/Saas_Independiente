@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\CatalogController;
+use App\Http\Controllers\Client\NearbyController;
 use App\Http\Controllers\Professional\ProfileController;
+use App\Http\Controllers\Professional\ServiceAreaController;
 use App\Services\CatalogService;
 use App\Http\Controllers\Professional\ProfileItemsController;
 use Illuminate\Http\Request;
@@ -17,6 +19,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::middleware('role:client')->group(function () {
         Route::get('cliente', fn (CatalogService $catalog) => Inertia::render('client/Home', ['categories' => $catalog->activeTree()]))->name('client.home');
+        Route::get('cliente/cerca', [NearbyController::class, 'index'])->name('client.nearby');
+        Route::put('cliente/ubicacion', [NearbyController::class, 'updateLocation'])->name('client.location');
     });
 
     Route::middleware('role:professional')->prefix('profesional')->name('professional.')->group(function () {
@@ -30,7 +34,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('experiencias/{experience}', [ProfileItemsController::class, 'destroyExperience'])->name('experiences.destroy');
         Route::post('certificaciones', [ProfileItemsController::class, 'storeCertification'])->name('certifications.store');
         Route::delete('certificaciones/{certification}', [ProfileItemsController::class, 'destroyCertification'])->name('certifications.destroy');
-        Route::put('especialidades', [ProfileItemsController::class, 'syncSpecialties'])->name('specialties.sync');
+        Route::get('zonas', [ServiceAreaController::class, 'edit'])->name('areas.edit');
+        Route::post('zonas', [ServiceAreaController::class, 'storeArea'])->name('areas.store');
+        Route::delete('zonas/{area}', [ServiceAreaController::class, 'destroyArea'])->name('areas.destroy');
+        Route::put('horario', [ServiceAreaController::class, 'syncAvailability'])->name('availability.sync');
+        Route::put('especialidades',[ProfileItemsController::class, 'syncSpecialties'])->name('specialties.sync');
         Route::post('portafolio',[ProfileItemsController::class, 'storePortfolio'])->name('portfolio.store');
         Route::delete('portafolio/{item}', [ProfileItemsController::class, 'destroyPortfolio'])->name('portfolio.destroy');
     });

@@ -6,7 +6,7 @@ MySQL 8 en producción (MariaDB 10.4 en desarrollo local), `utf8mb4`. Llaves for
 
 | Tabla | Propósito | Reglas de integridad |
 |---|---|---|
-| `users` | Cuentas. `role` (`client`, `professional`, `admin`), `phone`, `suspended_at` | `role` no es asignable en masa |
+| `users` | Cuentas. `role` (`client`, `professional`, `admin`), `phone`, `suspended_at`, ubicación guardada (`location_*`) | `role` no es asignable en masa |
 | `audit_logs` | Acciones críticas con valores anteriores y nuevos | Solo inserción (el modelo bloquea editar y borrar) |
 | `platform_settings` | Parámetros configurables por administración (clave, valor, tipo) | `key` única; hay valores por defecto en código mientras no se configuren |
 | `professional_profiles` | Perfil y CV básico (1 por profesional) | `user_id` único; `verified_at` solo lo fija administración |
@@ -15,10 +15,12 @@ MySQL 8 en producción (MariaDB 10.4 en desarrollo local), `utf8mb4`. Llaves for
 | `professional_portfolios` | Fotos de trabajos (disco público) | Límite por perfil verificado con bloqueo de fila |
 | `categories` | Catálogo administrable, máximo 2 niveles (`parent_id`) | `slug` único y estable; con hijos o especialidades no se borra, se desactiva |
 | `specialties` | Especialidad dentro de una categoría | Nombre único por categoría; en uso no se borra |
+| `service_areas` | Zonas de atención (centro + radio en km) | Límite y radio máximo configurables; coordenadas dentro de Bolivia |
+| `professional_availabilities` | Horario semanal | Franjas sin inversión ni solapamiento |
 | `professional_specialties` | Especialidades de cada profesional | Par único (`prof_specialty_unique`); límite configurable `specialties_max_free` |
 
 **Decisión:** no se creó `user_profiles`. Los datos del cliente (nombre, teléfono) caben en `users`, y su ubicación llega en la Fase 4. Crear la tabla ahora sería redundante.
 
 ## Planificado (fases siguientes)
 
-`service_areas`, `professional_availabilities` (F4) · `service_requests`, `service_request_attachments`, `service_offers` (F5) · `service_hirings` (F6) · `wallets`, `wallet_transactions`, `pricing_rules`, `credit_refunds` (F7) · `credit_packages`, `recharges`, `recharge_payments` (F8) · `premium_plans`, `premium_subscriptions`, `premium_benefits` (F9) · `promotions`, `promotion_campaigns` (F10) · `reviews`, `complaints`, `notifications` (F5–F11).
+`service_requests`, `service_request_attachments`, `service_offers` (F5) · `service_hirings` (F6) · `wallets`, `wallet_transactions`, `pricing_rules`, `credit_refunds` (F7) · `credit_packages`, `recharges`, `recharge_payments` (F8) · `premium_plans`, `premium_subscriptions`, `premium_benefits` (F9) · `promotions`, `promotion_campaigns` (F10) · `reviews`, `complaints`, `notifications` (F5–F11).

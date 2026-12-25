@@ -47,6 +47,16 @@ class ProfessionalProfile extends Model
         return $this->belongsToMany(Specialty::class, 'professional_specialties')->withTimestamps();
     }
 
+    public function serviceAreas(): HasMany
+    {
+        return $this->hasMany(ServiceArea::class);
+    }
+
+    public function availabilities(): HasMany
+    {
+        return $this->hasMany(ProfessionalAvailability::class)->orderBy('weekday')->orderBy('starts_at');
+    }
+
     public function specialtiesLimit(): int
     {
         return PlatformSetting::get('specialties_max_free');

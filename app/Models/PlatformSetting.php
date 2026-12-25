@@ -14,7 +14,9 @@ class PlatformSetting extends Model
     public const DEFAULTS = [
         'portfolio_max_items_free' => ['value' => '6', 'type' => 'int', 'description' => 'Máximo de fotos de portafolio (cuenta gratuita)'],
         'specialties_max_free' => ['value' => '5', 'type' => 'int', 'description' => 'Máximo de especialidades por profesional (cuenta gratuita)'],
-        'certifications_max_items' =>['value' => '20', 'type' => 'int', 'description' => 'Máximo de certificaciones por profesional'],
+        'service_areas_max' => ['value' => '3', 'type' => 'int', 'description' => 'Máximo de zonas de atención por profesional'],
+        'service_area_max_radius_km' => ['value' => '50', 'type' => 'int', 'description' => 'Radio máximo de una zona de atención (km)'],
+        'certifications_max_items' => ['value' => '20', 'type' => 'int', 'description' => 'Máximo de certificaciones por profesional'],
     ];
 
     protected $fillable = ['key', 'value', 'type', 'description'];

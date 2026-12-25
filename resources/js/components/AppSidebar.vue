@@ -4,7 +4,7 @@ import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { Briefcase, Search, Shapes, Shield, UserRound } from 'lucide-vue-next';
+import { Briefcase, MapPin, Search, Shapes, Shield, UserRound } from 'lucide-vue-next';
 import { computed } from 'vue';
 import AppLogo from './AppLogo.vue';
 
@@ -22,9 +22,13 @@ const mainNavItems = computed<NavItem[]>(() => {
             return [
                 { title: 'Panel profesional', href: '/profesional', icon: Briefcase },
                 { title: 'Mi perfil', href: '/profesional/perfil', icon: UserRound },
+                { title: 'Zonas y horario', href: '/profesional/zonas', icon: MapPin },
             ];
         default:
-            return [{ title: 'Inicio', href: '/cliente', icon: Search }];
+            return [
+                { title: 'Inicio', href: '/cliente', icon: Search },
+                { title: 'Cerca de mí', href: '/cliente/cerca', icon: MapPin },
+            ];
     }
 });
 </script>

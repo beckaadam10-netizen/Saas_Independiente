@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin\CatalogController;
 use App\Http\Controllers\Admin\PaymentAdminController;
+use App\Http\Controllers\Admin\PremiumAdminController;
+use App\Http\Controllers\Professional\PremiumController;
 use App\Http\Controllers\Admin\WalletAdminController;
 use App\Http\Controllers\PaymentProofController;
 use App\Http\Controllers\Professional\RechargeController;
@@ -57,6 +59,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('solicitudes/{id}/rechazar', [RequestFeedController::class, 'decline'])->name('requests.decline');
         Route::get('contrataciones', [HiringController::class, 'professionalIndex'])->name('hirings');
         Route::get('billetera', WalletController::class)->name('wallet');
+        Route::get('premium', [PremiumController::class, 'index'])->name('premium');
+        Route::post('premium', [PremiumController::class, 'store'])->middleware('throttle:10,60')->name('premium.store');
         Route::get('recargas', [RechargeController::class, 'index'])->name('recharges');
         Route::post('recargas', [RechargeController::class, 'store'])->middleware('throttle:10,60')->name('recharges.store');
         Route::post('recargas/{id}/cancelar', [RechargeController::class, 'cancel'])->name('recharges.cancel');
@@ -93,6 +97,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('paquetes', [PaymentAdminController::class, 'savePackage'])->name('admin.packages.store');
         Route::put('paquetes/{package}', [PaymentAdminController::class, 'savePackage'])->name('admin.packages.update');
         Route::post('instrucciones-pago', [PaymentAdminController::class, 'saveInstructions'])->name('admin.payment_instructions');
+        Route::get('premium', [PremiumAdminController::class, 'index'])->name('admin.premium');
+        Route::put('premium/plan', [PremiumAdminController::class, 'updatePlan'])->name('admin.premium.plan');
+        Route::put('premium/beneficios/{benefit}', [PremiumAdminController::class, 'updateBenefit'])->name('admin.premium.benefit');
+        Route::post('premium/suscripciones/{subscription}/suspender', [PremiumAdminController::class, 'suspend'])->name('admin.premium.suspend');
+        Route::post('premium/suscripciones/{subscription}/reactivar', [PremiumAdminController::class, 'reactivate'])->name('admin.premium.reactivate');
         Route::get('tarifas', [WalletAdminController::class, 'tariffs'])->name('admin.tariffs');
         Route::put('tarifas/{code}', [WalletAdminController::class, 'updateTariff'])->name('admin.tariffs.update');
         Route::put('valor-credito', [WalletAdminController::class, 'updateCreditValue'])->name('admin.credit_value');

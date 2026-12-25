@@ -4,7 +4,7 @@ import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { Briefcase, Handshake, Inbox, MapPin, Search, Shapes, Shield, Receipt, Tag, UserRound, Wallet } from 'lucide-vue-next';
+import { Briefcase, Crown, Handshake, Inbox, MapPin, Search, Shapes, Shield, Receipt, Tag, UserRound, Wallet } from 'lucide-vue-next';
 import { computed } from 'vue';
 import AppLogo from './AppLogo.vue';
 
@@ -19,6 +19,7 @@ const mainNavItems = computed<NavItem[]>(() => {
                 { title: 'Catálogo', href: '/admin/catalogo', icon: Shapes },
                 { title: 'Pagos', href: '/admin/pagos', icon: Receipt },
                 { title: 'Billeteras', href: '/admin/billeteras', icon: Wallet },
+                { title: 'Premium', href: '/admin/premium', icon: Crown },
                 { title: 'Tarifas', href: '/admin/tarifas', icon: Tag },
             ];
         case 'professional':
@@ -27,6 +28,7 @@ const mainNavItems = computed<NavItem[]>(() => {
                 { title: 'Solicitudes', href: '/profesional/solicitudes', icon: Inbox },
                 { title: 'Contrataciones', href: '/profesional/contrataciones', icon: Handshake },
                 { title: 'Billetera', href: '/profesional/billetera', icon: Wallet },
+                { title: 'Premium', href: '/profesional/premium', icon: Crown },
                 { title: 'Mi perfil', href: '/profesional/perfil', icon: UserRound },
                 { title: 'Zonas y horario', href: '/profesional/zonas', icon: MapPin },
             ];

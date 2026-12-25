@@ -32,7 +32,7 @@ class ServiceAreaController extends Controller
                 'weekday' => $a->weekday, 'starts_at' => substr($a->starts_at, 0, 5), 'ends_at' => substr($a->ends_at, 0, 5),
             ])->values(),
             'weekdays' => ProfessionalAvailability::WEEKDAYS,
-            'limits' => ['areas' => PlatformSetting::get('service_areas_max'), 'radius' => PlatformSetting::get('service_area_max_radius_km')],
+            'limits' => ['areas' => $profile->serviceAreasLimit(), 'radius' => PlatformSetting::get('service_area_max_radius_km')],
             'bounds' => config('marketplace.geo.bounds'),
         ]);
     }
@@ -50,7 +50,7 @@ class ServiceAreaController extends Controller
 
         $created = DB::transaction(function () use ($profile, $data) {
             ProfessionalProfile::whereKey($profile->id)->lockForUpdate()->first();
-            if ($profile->serviceAreas()->count() >= PlatformSetting::get('service_areas_max')) {
+            if ($profile->serviceAreas()->count() >= $profile->serviceAreasLimit()) {
                 return false;
             }
             $profile->serviceAreas()->create($data);

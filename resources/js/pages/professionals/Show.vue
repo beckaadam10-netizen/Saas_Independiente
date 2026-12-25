@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ProfessionalProfile } from '@/types/profile';
 import { Head, Link } from '@inertiajs/vue3';
-import { BadgeCheck, MapPin, UserRound } from 'lucide-vue-next';
+import { BadgeCheck, Crown, MapPin, UserRound } from 'lucide-vue-next';
 
 defineProps<{ profile: ProfessionalProfile }>();
 const period = (from: string, to: string | null) => `${from.slice(0, 4)} – ${to ? to.slice(0, 4) : 'actualidad'}`;
@@ -21,6 +21,7 @@ const period = (from: string, to: string | null) => `${from.slice(0, 4)} – ${t
                     <h1 class="flex items-center justify-center gap-2 text-2xl font-semibold sm:justify-start">
                         {{ profile.name }}
                         <span v-if="profile.verified" class="inline-flex items-center gap-1 text-sm font-medium text-emerald-700 dark:text-emerald-400"><BadgeCheck class="h-5 w-5" /> Verificado</span>
+                        <span v-if="profile.premium" class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-100"><Crown class="h-3.5 w-3.5" /> Premium</span>
                     </h1>
                     <p class="text-muted-foreground">{{ profile.headline || 'Profesional independiente' }}</p>
                     <p class="flex items-center justify-center gap-3 text-sm text-muted-foreground sm:justify-start">

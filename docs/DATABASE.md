@@ -28,6 +28,9 @@ MySQL 8 en producción (MariaDB 10.4 en desarrollo local), `utf8mb4`. Llaves for
 | `credit_packages` | Paquetes de recarga configurables | Precio `DECIMAL`; los cambios no afectan recargas existentes |
 | `payments` | Pagos con comprobante (polimórfico: recargas, Premium) | Único por objeto pagado; `(method, reference_key)` único contra pagos duplicados |
 | `recharges` | Recarga solicitada (copia de paquete, estado) | `wallet_transaction_id` único: se acredita una sola vez |
+| `premium_plans` | Plan `ANNUAL_PREMIUM` (precio, duración, a la venta) | `code` único |
+| `premium_benefits` | Beneficios configurables (int, bool, json) | Único por (plan, código) |
+| `premium_subscriptions` | Compras de Premium (copia de precio y duración, estado, vigencia) | Una sola pendiente por usuario (validado); vigencia por `starts_at`/`ends_at` |
 | `professional_specialties` | Especialidades de cada profesional | Par único (`prof_specialty_unique`); límite configurable `specialties_max_free` |
 
 **Decisión:** `recharge_payments` se generalizó en `payments` (polimórfica), para reutilizarla en Premium sin duplicar tablas.
@@ -36,4 +39,4 @@ MySQL 8 en producción (MariaDB 10.4 en desarrollo local), `utf8mb4`. Llaves for
 
 ## Planificado (fases siguientes)
 
-`premium_plans`, `premium_subscriptions`, `premium_benefits` (F9) · `promotions`, `promotion_campaigns` (F10) · `reviews`, `complaints`, `notifications` (F5–F11).
+`promotions`, `promotion_campaigns` (F10) · `reviews`, `complaints`, `notifications` (F5–F11).

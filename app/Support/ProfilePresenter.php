@@ -22,6 +22,7 @@ final class ProfilePresenter
             'city' => $p->city,
             'is_available' => $p->is_available,
             'verified' => $p->verified_at !== null,
+            'premium' => (bool) app(\App\Services\PremiumService::class)->benefit($p->user, 'premium_badge'),
             'photo_url' => $p->photoUrl(),
             'member_since' => $p->created_at->format('Y-m'),
             'specialties' => $p->specialties->map(fn ($s) => ['id' => $s->id, 'name' => $s->name])->values(),

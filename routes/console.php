@@ -66,3 +66,10 @@ Artisan::command('wallets:verify', function (\App\Services\WalletService $wallet
 })->purpose('Verifica la integridad de las billeteras');
 
 Schedule::command('wallets:verify')->dailyAt('03:00');
+
+// Vence planes Premium cumplidos: vuelven a la modalidad gratuita sin borrar datos ni créditos.
+Artisan::command('premium:expire', function (\App\Services\PremiumService $premium) {
+    $this->info('Planes Premium vencidos: '.$premium->expireDue());
+})->purpose('Vence planes Premium cumplidos');
+
+Schedule::command('premium:expire')->hourly()->withoutOverlapping();

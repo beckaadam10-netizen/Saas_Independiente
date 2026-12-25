@@ -33,6 +33,7 @@ export interface ProfessionalProfile {
     city: string | null;
     is_available: boolean;
     verified: boolean;
+    premium?: boolean;
     photo_url: string | null;
     member_since: string;
     specialties: { id: number; name: string }[];

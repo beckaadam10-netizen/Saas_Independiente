@@ -57,9 +57,14 @@ class ProfessionalProfile extends Model
         return $this->hasMany(ProfessionalAvailability::class)->orderBy('weekday')->orderBy('starts_at');
     }
 
+    public function serviceAreasLimit(): int
+    {
+        return app(\App\Services\PremiumService::class)->limit($this->user, 'service_areas_max', 'service_areas_max');
+    }
+
     public function specialtiesLimit(): int
     {
-        return PlatformSetting::get('specialties_max_free');
+        return app(\App\Services\PremiumService::class)->limit($this->user, 'specialties_max', 'specialties_max_free');
     }
 
     public function photoUrl(): ?string
@@ -70,6 +75,6 @@ class ProfessionalProfile extends Model
     /** Límite de fotos del portafolio. Premium (Fase 9) podrá ampliarlo. */
     public function portfolioLimit(): int
     {
-        return PlatformSetting::get('portfolio_max_items_free');
+        return app(\App\Services\PremiumService::class)->limit($this->user, 'portfolio_max_items', 'portfolio_max_items_free');
     }
 }

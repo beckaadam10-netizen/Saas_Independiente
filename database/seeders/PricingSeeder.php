@@ -21,6 +21,11 @@ class PricingSeeder extends Seeder
             \App\Models\CreditPackage::firstOrCreate(['price_bs' => $price, 'credits' => $credits], ['name' => "$credits créditos", 'sort_order' => $i]);
         }
 
+        $plan = \App\Models\PremiumPlan::firstOrCreate(['code' => \App\Models\PremiumPlan::ANNUAL], ['name' => 'Plan Anual Premium', 'price_bs' => '2000.00', 'duration_days' => 365]);
+        foreach (\App\Models\PremiumPlan::INITIAL_BENEFITS as [$code, $label, $type, $value]) {
+            $plan->benefits()->firstOrCreate(['code' => $code], ['label' => $label, 'type' => $type, 'value' => $value]);
+        }
+
         PlatformSetting::firstOrCreate(['key' => 'credit_value_bs'], ['value' => '2.00', 'type' => 'decimal', 'description' => 'Valor comercial de 1 crédito en Bs']);
     }
 }

@@ -20,10 +20,14 @@ MySQL 8 en producción (MariaDB 10.4 en desarrollo local), `utf8mb4`. Llaves for
 | `service_requests` | Solicitudes del cliente (presupuesto `DECIMAL`, ubicación exacta privada, radio, estado, vencimiento) | `client_id`/`status`/`selected_offer_id` no asignables; `selected_offer_id` con FK a `service_offers` |
 | `service_request_attachments` | Fotos de la solicitud (disco privado) | Máx. `request_max_attachments` |
 | `service_offers` | Ofertas de profesionales (`amount` `DECIMAL`, estado) | Única por (solicitud, profesional): `offer_request_pro_unique` |
+| `wallets` | Una billetera por profesional | `user_id` único; `balance` UNSIGNED (nunca negativo); solo `WalletService` la modifica |
+| `wallet_transactions` | Libro de créditos de solo inserción | `idempotency_key` única; CHECK `balance_before + amount = balance_after` y `amount <> 0` |
+| `pricing_rules` | Tarifas en créditos con vigencia | Versionadas por `code` (`valid_from`/`valid_to`) |
+| `credit_refunds` | Devoluciones | Única por cobro (`charge_transaction_id`) y por movimiento de devolución |
 | `professional_specialties` | Especialidades de cada profesional | Par único (`prof_specialty_unique`); límite configurable `specialties_max_free` |
 
 **Decisión:** no se creó `user_profiles`. Los datos del cliente (nombre, teléfono) caben en `users`, y su ubicación llega en la Fase 4. Crear la tabla ahora sería redundante.
 
 ## Planificado (fases siguientes)
 
-`service_hirings` (F6) · `wallets`, `wallet_transactions`, `pricing_rules`, `credit_refunds` (F7) · `credit_packages`, `recharges`, `recharge_payments` (F8) · `premium_plans`, `premium_subscriptions`, `premium_benefits` (F9) · `promotions`, `promotion_campaigns` (F10) · `reviews`, `complaints`, `notifications` (F5–F11).
+`service_hirings` (F6) · `credit_packages`, `recharges`, `recharge_payments` (F8) · `premium_plans`, `premium_subscriptions`, `premium_benefits` (F9) · `promotions`, `promotion_campaigns` (F10) · `reviews`, `complaints`, `notifications` (F5–F11).

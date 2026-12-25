@@ -14,6 +14,7 @@ cp .env.example .env && php artisan key:generate
 # Crear las bases metaline_marketplace y metaline_marketplace_test
 php artisan migrate
 php artisan db:seed --class=CatalogSeeder   # catálogo inicial
+php artisan db:seed --class=PricingSeeder   # tarifas iniciales en créditos
 php artisan app:create-admin admin@tu-dominio.com
 npm run dev   # en otra terminal: php artisan serve
 ```

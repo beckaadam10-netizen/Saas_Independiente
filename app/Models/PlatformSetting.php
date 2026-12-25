@@ -20,6 +20,7 @@ class PlatformSetting extends Model
         'request_default_radius_km' => ['value' => '10', 'type' => 'int', 'description' => 'Radio de búsqueda por defecto de una solicitud (km)'],
         'request_max_radius_km' => ['value' => '50', 'type' => 'int', 'description' => 'Radio de búsqueda máximo de una solicitud (km)'],
         'request_max_attachments' => ['value' => '4', 'type' => 'int', 'description' => 'Máximo de fotos por solicitud'],
+        'credit_value_bs' => ['value' => '2.00', 'type' => 'decimal', 'description' => 'Valor comercial de 1 crédito en Bs'],
         'certifications_max_items' => ['value' => '20', 'type' => 'int', 'description' => 'Máximo de certificaciones por profesional'],
     ];
 

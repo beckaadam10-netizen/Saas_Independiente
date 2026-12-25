@@ -49,3 +49,19 @@ Artisan::command('requests:expire', function (\App\Services\ServiceRequestServic
 })->purpose('Vence solicitudes sin oferta elegida');
 
 Schedule::command('requests:expire')->everyFifteenMinutes()->withoutOverlapping();
+
+// Verifica que cada billetera cuadre con su libro de movimientos.
+Artisan::command('wallets:verify', function (\App\Services\WalletService $wallets) {
+    $issues = $wallets->findInconsistencies();
+    if (! $issues) {
+        $this->info('Todas las billeteras cuadran con su libro.');
+
+        return 0;
+    }
+    $this->table(['Billetera', 'Saldo', 'Suma del libro', 'Último saldo posterior'], $issues);
+    \Illuminate\Support\Facades\Log::critical('Billeteras descuadradas', $issues);
+
+    return 1;
+})->purpose('Verifica la integridad de las billeteras');
+
+Schedule::command('wallets:verify')->dailyAt('03:00');

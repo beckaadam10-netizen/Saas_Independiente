@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\CatalogController;
+use App\Http\Controllers\Admin\WalletAdminController;
+use App\Http\Controllers\Professional\WalletController;
 use App\Http\Controllers\Client\NearbyController;
 use App\Http\Controllers\Client\ServiceRequestController;
 use App\Http\Controllers\Professional\RequestFeedController;
@@ -47,6 +49,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('solicitudes/{id}', [RequestFeedController::class, 'show'])->whereNumber('id')->name('requests.show');
         Route::post('solicitudes/{id}/oferta', [RequestFeedController::class, 'offer'])->middleware('throttle:30,1')->name('requests.offer');
         Route::delete('solicitudes/{id}/oferta', [RequestFeedController::class, 'withdraw'])->name('requests.withdraw');
+        Route::get('billetera', WalletController::class)->name('wallet');
         Route::get('zonas', [ServiceAreaController::class, 'edit'])->name('areas.edit');
         Route::post('zonas', [ServiceAreaController::class, 'storeArea'])->name('areas.store');
         Route::delete('zonas/{area}', [ServiceAreaController::class, 'destroyArea'])->name('areas.destroy');
@@ -64,6 +67,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('role:admin')->prefix('admin')->group(function () {
         Route::get('/', fn () => Inertia::render('admin/Home'))->name('admin.home');
         Route::get('catalogo', [CatalogController::class, 'index'])->name('admin.catalog');
+        Route::get('billeteras', [WalletAdminController::class, 'index'])->name('admin.wallets');
+        Route::get('billeteras/{user}', [WalletAdminController::class, 'show'])->name('admin.wallets.show');
+        Route::post('billeteras/{user}/movimientos', [WalletAdminController::class, 'adjust'])->name('admin.wallets.adjust');
+        Route::post('movimientos/{transaction}/devolver', [WalletAdminController::class, 'refund'])->name('admin.transactions.refund');
+        Route::get('tarifas', [WalletAdminController::class, 'tariffs'])->name('admin.tariffs');
+        Route::put('tarifas/{code}', [WalletAdminController::class, 'updateTariff'])->name('admin.tariffs.update');
+        Route::put('valor-credito', [WalletAdminController::class, 'updateCreditValue'])->name('admin.credit_value');
         Route::post('categorias', [CatalogController::class, 'storeCategory'])->name('admin.categories.store');
         Route::put('categorias/{category}', [CatalogController::class, 'updateCategory'])->name('admin.categories.update');
         Route::delete('categorias/{category}', [CatalogController::class, 'destroyCategory'])->name('admin.categories.destroy');

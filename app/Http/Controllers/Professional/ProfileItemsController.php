@@ -7,6 +7,7 @@ use App\Models\PlatformSetting;
 use App\Models\ProfessionalCertification;
 use App\Models\ProfessionalExperience;
 use App\Models\ProfessionalProfile;
+use App\Models\Specialty;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -108,6 +109,33 @@ class ProfileItemsController extends Controller
         abort_unless(($owns || $user->isAdmin()) && $certification->file_path, 404);
 
         return Storage::disk('local')->download($certification->file_path);
+    }
+
+    // ----- Especialidades -----
+
+    /**
+     * Reemplaza las especialidades del profesional. Las nuevas deben estar activas;
+     * las que ya tenía se conservan aunque administración las haya desactivado.
+     */
+    public function syncSpecialties(Request $request): RedirectResponse
+    {
+        $profile = $this->profile($request);
+        $current = $profile->specialties()->pluck('specialties.id')->all();
+        $limit = $profile->specialtiesLimit();
+
+        $ids = collect($request->validate([
+            'specialty_ids' => ['present', 'array', "max:$limit"],
+            'specialty_ids.*' => ['integer', 'distinct'],
+        ], ['specialty_ids.max' => "Puedes elegir hasta $limit especialidades."])['specialty_ids'])->map(fn ($id) => (int) $id)->unique();
+
+        $new = $ids->diff($current);
+        if ($new->isNotEmpty() && Specialty::selectable()->whereIn('specialties.id', $new)->count() !== $new->count()) {
+            return back()->withErrors(['specialty_ids' => 'Alguna especialidad elegida no está disponible.']);
+        }
+
+        $profile->specialties()->sync($ids->all());
+
+        return back()->with('success', 'Especialidades actualizadas.');
     }
 
     // ----- Portafolio -----

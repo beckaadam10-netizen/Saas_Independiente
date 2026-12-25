@@ -31,6 +31,10 @@ const period = (from: string, to: string | null) => `${from.slice(0, 4)} – ${t
                 </div>
             </section>
 
+            <ul v-if="profile.specialties.length" class="flex flex-wrap gap-2">
+                <li v-for="s in profile.specialties" :key="s.id" class="rounded-full border px-3 py-1 text-xs">{{ s.name }}</li>
+            </ul>
+
             <p v-if="profile.bio" class="whitespace-pre-line">{{ profile.bio }}</p>
 
             <section v-if="profile.portfolio.length" class="space-y-3">

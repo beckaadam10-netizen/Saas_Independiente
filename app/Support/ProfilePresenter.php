@@ -24,6 +24,7 @@ final class ProfilePresenter
             'verified' => $p->verified_at !== null,
             'photo_url' => $p->photoUrl(),
             'member_since' => $p->created_at->format('Y-m'),
+            'specialties' => $p->specialties->map(fn ($s) => ['id' => $s->id, 'name' => $s->name])->values(),
             'experiences' => $p->experiences->map(fn (ProfessionalExperience $e) => [
                 'id' => $e->id,
                 'type' => $e->type,

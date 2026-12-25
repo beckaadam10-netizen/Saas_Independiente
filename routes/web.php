@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\CatalogController;
 use App\Http\Controllers\Professional\ProfileController;
+use App\Services\CatalogService;
 use App\Http\Controllers\Professional\ProfileItemsController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -14,7 +16,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', fn (Request $request) => redirect()->route($request->user()->role->homeRoute()))->name('dashboard');
 
     Route::middleware('role:client')->group(function () {
-        Route::get('cliente', fn () => Inertia::render('client/Home'))->name('client.home');
+        Route::get('cliente', fn (CatalogService $catalog) => Inertia::render('client/Home', ['categories' => $catalog->activeTree()]))->name('client.home');
     });
 
     Route::middleware('role:professional')->prefix('profesional')->name('professional.')->group(function () {
@@ -28,7 +30,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('experiencias/{experience}', [ProfileItemsController::class, 'destroyExperience'])->name('experiences.destroy');
         Route::post('certificaciones', [ProfileItemsController::class, 'storeCertification'])->name('certifications.store');
         Route::delete('certificaciones/{certification}', [ProfileItemsController::class, 'destroyCertification'])->name('certifications.destroy');
-        Route::post('portafolio', [ProfileItemsController::class, 'storePortfolio'])->name('portfolio.store');
+        Route::put('especialidades', [ProfileItemsController::class, 'syncSpecialties'])->name('specialties.sync');
+        Route::post('portafolio',[ProfileItemsController::class, 'storePortfolio'])->name('portfolio.store');
         Route::delete('portafolio/{item}', [ProfileItemsController::class, 'destroyPortfolio'])->name('portfolio.destroy');
     });
 
@@ -37,6 +40,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::middleware('role:admin')->prefix('admin')->group(function () {
         Route::get('/', fn () => Inertia::render('admin/Home'))->name('admin.home');
+        Route::get('catalogo', [CatalogController::class, 'index'])->name('admin.catalog');
+        Route::post('categorias', [CatalogController::class, 'storeCategory'])->name('admin.categories.store');
+        Route::put('categorias/{category}', [CatalogController::class, 'updateCategory'])->name('admin.categories.update');
+        Route::delete('categorias/{category}', [CatalogController::class, 'destroyCategory'])->name('admin.categories.destroy');
+        Route::post('especialidades', [CatalogController::class, 'storeSpecialty'])->name('admin.specialties.store');
+        Route::put('especialidades/{specialty}', [CatalogController::class, 'updateSpecialty'])->name('admin.specialties.update');
+        Route::delete('especialidades/{specialty}', [CatalogController::class, 'destroySpecialty'])->name('admin.specialties.destroy');
     });
 });
 

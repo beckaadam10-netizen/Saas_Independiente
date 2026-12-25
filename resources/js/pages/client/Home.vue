@@ -1,11 +1,47 @@
 <script setup lang="ts">
-import RoleHome from '@/components/RoleHome.vue';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { categoryIcon } from '@/lib/categoryIcons';
+import { Head } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
+
+interface Category { id: number; name: string; slug: string; icon: string | null; children: Category[] }
+const props = defineProps<{ categories: Category[] }>();
+
+const search = ref('');
+const filtered = computed(() => {
+    const q = search.value.trim().toLowerCase();
+    if (!q) return props.categories;
+    return props.categories.filter((c) => c.name.toLowerCase().includes(q) || c.children.some((s) => s.name.toLowerCase().includes(q)));
+});
 </script>
 
 <template>
-    <RoleHome
-        title="¿Qué servicio necesitas?"
-        subtitle="Publica tu solicitud con tu presupuesto y recibe ofertas de profesionales cercanos."
-        :upcoming="['Elegir categoría y ubicación', 'Publicar solicitudes con presupuesto', 'Comparar ofertas y elegir profesional']"
-    />
+    <Head title="¿Qué servicio necesitas?" />
+    <AppLayout :breadcrumbs="[{ title: 'Inicio', href: '/cliente' }]">
+        <div class="flex flex-1 flex-col gap-5 p-4">
+            <div>
+                <h1 class="text-xl font-semibold">¿Qué servicio necesitas?</h1>
+                <p class="text-sm text-muted-foreground">Elige una categoría. Pronto podrás publicar tu solicitud con tu presupuesto.</p>
+            </div>
+            <input
+                v-model="search"
+                type="search"
+                placeholder="Buscar: electricista, plomero, abogado…"
+                class="h-11 w-full rounded-lg border border-input bg-background px-4 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label="Buscar categoría"
+            />
+            <div class="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+                <button
+                    v-for="c in filtered"
+                    :key="c.id"
+                    type="button"
+                    class="flex flex-col items-center gap-2 rounded-xl border p-3 text-center text-xs font-medium transition-colors hover:bg-muted"
+                >
+                    <component :is="categoryIcon(c.icon)" class="h-6 w-6 text-primary" />
+                    {{ c.name }}
+                </button>
+            </div>
+            <p v-if="filtered.length === 0" class="text-center text-sm text-muted-foreground">No encontramos esa categoría.</p>
+        </div>
+    </AppLayout>
 </template>

@@ -42,6 +42,16 @@ class ProfessionalProfile extends Model
         return $this->hasMany(ProfessionalPortfolio::class)->latest();
     }
 
+    public function specialties(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Specialty::class, 'professional_specialties')->withTimestamps();
+    }
+
+    public function specialtiesLimit(): int
+    {
+        return PlatformSetting::get('specialties_max_free');
+    }
+
     public function photoUrl(): ?string
     {
         return $this->photo_path ? Storage::disk('public')->url($this->photo_path) : null;

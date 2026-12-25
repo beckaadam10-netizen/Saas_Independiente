@@ -11,7 +11,9 @@ import { BadgeCheck, ExternalLink, Trash2, UserRound } from 'lucide-vue-next';
 const props = defineProps<{
     profile: ProfessionalProfile;
     phone: string | null;
-    limits: { portfolio: number; certifications: number };
+    limits: { portfolio: number; certifications: number; specialties: number };
+    specialtyOptions: { group: string; items: { id: number; name: string }[] }[];
+    selectedSpecialties: number[];
     experienceTypes: Record<string, string>;
 }>();
 
@@ -36,6 +38,10 @@ function uploadPhoto(e: Event) {
     photo.photo = (e.target as HTMLInputElement).files?.[0] ?? null;
     if (photo.photo) photo.post(route('professional.profile.photo'), { ...keep, onFinish: () => photo.reset() });
 }
+
+// Especialidades
+const spec = useForm({ specialty_ids: [...props.selectedSpecialties] });
+const saveSpecialties = () => spec.put(route('professional.specialties.sync'), keep);
 
 // Experiencia y formación
 const exp = useForm({ type: 'work', title: '', organization: '', started_on: '', ended_on: '', description: '' });
@@ -112,6 +118,41 @@ const period = (from: string, to: string | null) => `${from.slice(0, 7)} – ${t
                     </label>
                     <div class="sm:col-span-2"><Button :disabled="info.processing">Guardar</Button></div>
                 </form>
+            </section>
+
+            <!-- Especialidades -->
+            <section class="space-y-4 rounded-xl border p-4">
+                <div class="flex items-baseline justify-between">
+                    <h2 class="font-semibold">Especialidades</h2>
+                    <span class="text-xs text-muted-foreground">{{ spec.specialty_ids.length }} de {{ limits.specialties }}</span>
+                </div>
+                <p class="text-xs text-muted-foreground">Recibirás solicitudes de las especialidades que marques.</p>
+                <div class="max-h-80 space-y-3 overflow-y-auto pr-1">
+                    <fieldset v-for="g in specialtyOptions" :key="g.group">
+                        <legend class="mb-1 text-sm font-medium">{{ g.group }}</legend>
+                        <div class="flex flex-wrap gap-2">
+                            <label
+                                v-for="s in g.items"
+                                :key="s.id"
+                                :class="[
+                                    'cursor-pointer rounded-full border px-3 py-1 text-xs',
+                                    spec.specialty_ids.includes(s.id) ? 'border-primary bg-primary text-primary-foreground' : 'hover:bg-muted',
+                                ]"
+                            >
+                                <input
+                                    v-model="spec.specialty_ids"
+                                    type="checkbox"
+                                    :value="s.id"
+                                    class="sr-only"
+                                    :disabled="!spec.specialty_ids.includes(s.id) && spec.specialty_ids.length >= limits.specialties"
+                                />
+                                {{ s.name }}
+                            </label>
+                        </div>
+                    </fieldset>
+                </div>
+                <InputError :message="spec.errors.specialty_ids" />
+                <Button :disabled="spec.processing" @click="saveSpecialties">Guardar especialidades</Button>
             </section>
 
             <!-- Experiencia y formación -->

@@ -7,6 +7,7 @@ use App\Http\Requests\Professional\ProfileRequest;
 use App\Models\ProfessionalExperience;
 use App\Models\ProfessionalProfile;
 use App\Models\PlatformSetting;
+use App\Services\CatalogService;
 use App\Support\ProfilePresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,16 +24,19 @@ class ProfileController extends Controller
         return $request->user()->professionalProfile()->firstOrCreate([]);
     }
 
-    public function edit(Request $request): Response
+    public function edit(Request $request, CatalogService $catalog): Response
     {
-        $profile = $this->profile($request)->load(['experiences', 'certifications', 'portfolio']);
+        $profile = $this->profile($request)->load(['experiences', 'certifications', 'portfolio', 'specialties']);
 
         return Inertia::render('professional/Profile', [
+            'specialtyOptions' => $catalog->selectableSpecialties(),
+            'selectedSpecialties' => $profile->specialties->pluck('id'),
             'profile' => ProfilePresenter::owner($profile),
             'phone' => $request->user()->phone,
             'limits' => [
                 'portfolio' => $profile->portfolioLimit(),
                 'certifications' => PlatformSetting::get('certifications_max_items'),
+                'specialties' => $profile->specialtiesLimit(),
             ],
             'experienceTypes' => ProfessionalExperience::TYPES,
         ]);
@@ -74,7 +78,7 @@ class ProfileController extends Controller
         abort_unless($profile->user->isProfessional() && ! $profile->user->isSuspended(), 404);
 
         return Inertia::render('professionals/Show', [
-            'profile' => ProfilePresenter::public($profile->load(['experiences', 'certifications', 'portfolio'])),
+            'profile' => ProfilePresenter::public($profile->load(['experiences', 'certifications', 'portfolio', 'specialties'])),
         ]);
     }
 }

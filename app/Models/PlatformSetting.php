@@ -13,7 +13,8 @@ class PlatformSetting extends Model
 {
     public const DEFAULTS = [
         'portfolio_max_items_free' => ['value' => '6', 'type' => 'int', 'description' => 'Máximo de fotos de portafolio (cuenta gratuita)'],
-        'certifications_max_items' => ['value' => '20', 'type' => 'int', 'description' => 'Máximo de certificaciones por profesional'],
+        'specialties_max_free' => ['value' => '5', 'type' => 'int', 'description' => 'Máximo de especialidades por profesional (cuenta gratuita)'],
+        'certifications_max_items' =>['value' => '20', 'type' => 'int', 'description' => 'Máximo de certificaciones por profesional'],
     ];
 
     protected $fillable = ['key', 'value', 'type', 'description'];

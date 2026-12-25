@@ -35,6 +35,7 @@ export interface ProfessionalProfile {
     verified: boolean;
     photo_url: string | null;
     member_since: string;
+    specialties: { id: number; name: string }[];
     experiences: Experience[];
     certifications: Certification[];
     portfolio: PortfolioItem[];

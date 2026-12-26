@@ -43,8 +43,8 @@
 
 ## Recargas (Fase 8)
 
-1. El profesional elige un paquete activo (`credit_packages`) y ve las instrucciones y el QR de pago (`payment_instructions`, `payment_qr_path`, editables por administración).
-2. Paga y envía su comprobante con el número de transacción. Se crea un `recharges` con una **copia** del precio y los créditos, y un `payments` pendiente con el comprobante en disco privado.
+1. El profesional elige un paquete activo (`credit_packages`) y presiona **Pagar**. Se abre una ventana con el QR de administración, el monto exacto y su **código de pago** (`MTL-0004`, fijo por profesional) para escribir en el concepto o glosa. El QR y las instrucciones son `payment_qr_path` y `payment_instructions`, editables por administración.
+2. Paga desde la app de su banco y presiona **Ya pagué**. No sube comprobante ni escribe número de transacción. Se crea un `recharges` con una **copia** del precio y los créditos, y un `payments` pendiente (método `qr`, sin archivo) cuya referencia genera el servidor: código de pago + sufijo único (`MTL-0004-K7P2QX`).
 3. Administración busca en la cuenta un pago por el monto exacto con ese código en el concepto y **aprueba**: en una transacción se bloquea el pago, se acredita con la clave `recharge:{id}`, la recarga pasa a `approved` y se audita. Aprobar dos veces no acredita dos veces. O **rechaza** con motivo: no se acredita nada.
 
 **Pagos duplicados:**

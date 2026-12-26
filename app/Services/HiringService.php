@@ -141,6 +141,12 @@ class HiringService
     public function complete(ServiceHiring $hiring, User $actor): void
     {
         $this->transition($hiring, $actor, onlyProfessional: false, from: [HiringStatus::Confirmed, HiringStatus::InProgress], to: HiringStatus::Completed);
+
+        // Invita a ambas partes a calificarse (estrellas y comentario opcional).
+        $hiring->loadMissing(['request', 'client', 'professional.user']);
+        $title = $hiring->request->title;
+        Notifier::send($hiring->client, 'Califica al profesional', "El trabajo «{$title}» terminó. Cuéntanos cómo te fue.", route('client.requests.show', $hiring->service_request_id, false));
+        Notifier::send($hiring->professional->user, 'Califica al cliente', "El trabajo «{$title}» terminó. Califica tu experiencia con el cliente.", route('professional.hirings', [], false));
     }
 
     /**

@@ -45,8 +45,9 @@ class EndToEndTest extends TestCase
 
         // 2. El profesional arma su perfil, especialidad y zona.
         $specialty = \App\Models\Specialty::where('name', 'Instalaciones domiciliarias')->sole();
-        $this->actingAs($pro)->put('/profesional/perfil', ['headline' => 'Electricista', 'bio' => 'Instalaciones.', 'years_experience' => 5, 'city' => 'La Paz', 'is_available' => true, 'phone' => '+591 71111111'])->assertSessionHasNoErrors();
-        $this->actingAs($pro)->put('/profesional/especialidades', ['specialty_ids' => [$specialty->id]])->assertSessionHasNoErrors();
+        $electric = $specialty->category->parent ?? $specialty->category;
+        $this->actingAs($pro)->put('/profesional/perfil', ['category_ids' => [$electric->id], 'bio' => 'Instalaciones.', 'years_experience' => 5, 'city' => 'La Paz', 'is_available' => true, 'phone' => '+591 71111111'])->assertSessionHasNoErrors();
+        $this->assertTrue($pro->professionalProfile->specialties()->whereKey($specialty->id)->exists());
         $this->actingAs($pro)->post('/profesional/zonas', ['label' => 'Centro', 'lat' => -16.5, 'lng' => -68.13, 'radius_km' => 10])->assertSessionHasNoErrors();
 
         // 3. Recarga con comprobante y aprobación.

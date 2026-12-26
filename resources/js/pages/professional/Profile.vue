@@ -4,17 +4,18 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { categoryIcon } from '@/lib/categoryIcons';
 import type { ProfessionalProfile } from '@/types/profile';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { BadgeCheck, ExternalLink, Trash2, UserRound } from 'lucide-vue-next';
+import { BadgeCheck, Check, ExternalLink, Trash2, UserRound } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 const props = defineProps<{
     profile: ProfessionalProfile;
     phone: string | null;
-    limits: { portfolio: number; certifications: number; specialties: number };
-    specialtyOptions: { group: string; items: { id: number; name: string }[] }[];
-    selectedSpecialties: number[];
-    experienceTypes: Record<string, string>;
+    limits: { portfolio: number; categories: number };
+    categoryOptions: { id: number; name: string; icon: string | null }[];
+    selectedCategories: number[];
     verificationNote: string | null;
 }>();
 
@@ -22,9 +23,12 @@ const textarea =
     'flex min-h-24 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 const keep = { preserveScroll: true };
 
-// Datos básicos
+// Si la foto guardada no carga, se muestra el ícono en lugar del texto alternativo.
+const photoFailed = ref(false);
+
+// Datos básicos. El título profesional son las categorías elegidas.
 const info = useForm({
-    headline: props.profile.headline ?? '',
+    category_ids: [...props.selectedCategories],
     bio: props.profile.bio ?? '',
     years_experience: props.profile.years_experience,
     city: props.profile.city ?? '',
@@ -41,18 +45,6 @@ function uploadPhoto(e: Event) {
     if (photo.photo) photo.post(route('professional.profile.photo'), { ...keep, onFinish: () => photo.reset() });
 }
 
-// Especialidades
-const spec = useForm({ specialty_ids: [...props.selectedSpecialties] });
-const saveSpecialties = () => spec.put(route('professional.specialties.sync'), keep);
-
-// Experiencia y formación
-const exp = useForm({ type: 'work', title: '', organization: '', started_on: '', ended_on: '', description: '' });
-const addExp = () => exp.post(route('professional.experiences.store'), { ...keep, onSuccess: () => exp.reset() });
-
-// Certificaciones
-const cert = useForm<{ title: string; issuer: string; issued_on: string; file: File | null }>({ title: '', issuer: '', issued_on: '', file: null });
-const addCert = () => cert.post(route('professional.certifications.store'), { ...keep, onSuccess: () => cert.reset() });
-
 // Portafolio
 const work = useForm<{ title: string; description: string; image: File | null }>({ title: '', description: '', image: null });
 const addWork = () => work.post(route('professional.portfolio.store'), { ...keep, onSuccess: () => work.reset() });
@@ -60,7 +52,6 @@ const addWork = () => work.post(route('professional.portfolio.store'), { ...keep
 function remove(routeName: string, id: number, what: string) {
     if (confirm(`¿Eliminar ${what}?`)) router.delete(route(routeName, id), keep);
 }
-const period = (from: string, to: string | null) => `${from.slice(0, 7)} – ${to ? to.slice(0, 7) : 'actualidad'}`;
 </script>
 
 <template>
@@ -79,7 +70,7 @@ const period = (from: string, to: string | null) => `${from.slice(0, 7)} – ${t
             <!-- Datos básicos -->
             <section class="space-y-4 rounded-xl border p-4">
                 <div class="flex items-center gap-4">
-                    <img v-if="profile.photo_url" :src="profile.photo_url" alt="Tu fotografía" class="h-20 w-20 rounded-full object-cover" />
+                    <img v-if="profile.photo_url && !photoFailed" :src="profile.photo_url" alt="Tu fotografía" class="h-20 w-20 rounded-full object-cover" @error="photoFailed = true" />
                     <div v-else class="flex h-20 w-20 items-center justify-center rounded-full bg-muted"><UserRound class="h-8 w-8 text-muted-foreground" /></div>
                     <div>
                         <Label for="photo" class="cursor-pointer text-sm underline">Cambiar fotografía</Label>
@@ -93,11 +84,37 @@ const period = (from: string, to: string | null) => `${from.slice(0, 7)} – ${t
                 </div>
 
                 <form class="grid gap-4 sm:grid-cols-2" @submit.prevent="saveInfo">
-                    <div class="grid gap-2 sm:col-span-2">
-                        <Label for="headline">Título profesional</Label>
-                        <Input id="headline" v-model="info.headline" maxlength="120" placeholder="Ej. Electricista domiciliario e industrial" required />
-                        <InputError :message="info.errors.headline" />
-                    </div>
+                    <fieldset class="grid gap-2 sm:col-span-2">
+                        <legend class="flex w-full items-baseline justify-between text-sm font-medium">
+                            Título profesional
+                            <span class="text-xs font-normal text-muted-foreground">{{ info.category_ids.length }} de {{ limits.categories }}</span>
+                        </legend>
+                        <p class="text-xs text-muted-foreground">Elige a qué te dedicas. Recibirás solicitudes de estas categorías.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <label
+                                v-for="c in categoryOptions"
+                                :key="c.id"
+                                :class="[
+                                    'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition',
+                                    info.category_ids.includes(c.id)
+                                        ? 'border-primary bg-primary text-primary-foreground shadow-sm shadow-primary/20'
+                                        : 'hover:border-primary/40 hover:bg-primary/5',
+                                    !info.category_ids.includes(c.id) && info.category_ids.length >= limits.categories && 'cursor-not-allowed opacity-50',
+                                ]"
+                            >
+                                <input
+                                    v-model="info.category_ids"
+                                    type="checkbox"
+                                    :value="c.id"
+                                    class="sr-only"
+                                    :disabled="!info.category_ids.includes(c.id) && info.category_ids.length >= limits.categories"
+                                />
+                                <component :is="info.category_ids.includes(c.id) ? Check : categoryIcon(c.icon)" class="size-4" />
+                                {{ c.name }}
+                            </label>
+                        </div>
+                        <InputError :message="info.errors.category_ids || (info.errors as Record<string, string>)['category_ids.0']" />
+                    </fieldset>
                     <div class="grid gap-2 sm:col-span-2">
                         <Label for="bio">Descripción</Label>
                         <textarea id="bio" v-model="info.bio" maxlength="3000" :class="textarea" placeholder="Cuenta qué trabajos realizas y cómo trabajas." />
@@ -123,97 +140,6 @@ const period = (from: string, to: string | null) => `${from.slice(0, 7)} – ${t
                         <input v-model="info.is_available" type="checkbox" class="h-4 w-4" /> Disponible para recibir solicitudes
                     </label>
                     <div class="sm:col-span-2"><Button :disabled="info.processing">Guardar</Button></div>
-                </form>
-            </section>
-
-            <!-- Especialidades -->
-            <section class="space-y-4 rounded-xl border p-4">
-                <div class="flex items-baseline justify-between">
-                    <h2 class="font-semibold">Especialidades</h2>
-                    <span class="text-xs text-muted-foreground">{{ spec.specialty_ids.length }} de {{ limits.specialties }}</span>
-                </div>
-                <p class="text-xs text-muted-foreground">Recibirás solicitudes de las especialidades que marques.</p>
-                <div class="max-h-80 space-y-3 overflow-y-auto pr-1">
-                    <fieldset v-for="g in specialtyOptions" :key="g.group">
-                        <legend class="mb-1 text-sm font-medium">{{ g.group }}</legend>
-                        <div class="flex flex-wrap gap-2">
-                            <label
-                                v-for="s in g.items"
-                                :key="s.id"
-                                :class="[
-                                    'cursor-pointer rounded-full border px-3 py-1 text-xs',
-                                    spec.specialty_ids.includes(s.id) ? 'border-primary bg-primary text-primary-foreground' : 'hover:bg-muted',
-                                ]"
-                            >
-                                <input
-                                    v-model="spec.specialty_ids"
-                                    type="checkbox"
-                                    :value="s.id"
-                                    class="sr-only"
-                                    :disabled="!spec.specialty_ids.includes(s.id) && spec.specialty_ids.length >= limits.specialties"
-                                />
-                                {{ s.name }}
-                            </label>
-                        </div>
-                    </fieldset>
-                </div>
-                <InputError :message="spec.errors.specialty_ids" />
-                <Button :disabled="spec.processing" @click="saveSpecialties">Guardar especialidades</Button>
-            </section>
-
-            <!-- Experiencia y formación -->
-            <section class="space-y-4 rounded-xl border p-4">
-                <h2 class="font-semibold">Experiencia y formación</h2>
-                <ul v-if="profile.experiences.length" class="divide-y">
-                    <li v-for="e in profile.experiences" :key="e.id" class="flex items-start gap-3 py-2">
-                        <div class="flex-1">
-                            <p class="font-medium">{{ e.title }} <span class="text-xs font-normal text-muted-foreground">· {{ experienceTypes[e.type] }}</span></p>
-                            <p class="text-sm text-muted-foreground">{{ e.organization }} · {{ period(e.started_on, e.ended_on) }}</p>
-                        </div>
-                        <Button variant="ghost" size="icon" aria-label="Eliminar" @click="remove('professional.experiences.destroy', e.id, e.title)"><Trash2 class="h-4 w-4" /></Button>
-                    </li>
-                </ul>
-                <form class="grid gap-3 sm:grid-cols-2" @submit.prevent="addExp">
-                    <select v-model="exp.type" class="h-10 rounded-md border border-input bg-background px-3 text-sm" aria-label="Tipo">
-                        <option v-for="(label, value) in experienceTypes" :key="value" :value="value">{{ label }}</option>
-                    </select>
-                    <Input v-model="exp.title" placeholder="Cargo o título obtenido" required />
-                    <Input v-model="exp.organization" placeholder="Empresa o institución" />
-                    <div class="grid grid-cols-2 gap-2">
-                        <Input v-model="exp.started_on" type="date" aria-label="Desde" required />
-                        <Input v-model="exp.ended_on" type="date" aria-label="Hasta (vacío si continúa)" />
-                    </div>
-                    <InputError class="sm:col-span-2" :message="exp.errors.title || exp.errors.started_on || exp.errors.ended_on" />
-                    <div class="sm:col-span-2"><Button variant="outline" :disabled="exp.processing">Agregar</Button></div>
-                </form>
-            </section>
-
-            <!-- Certificaciones -->
-            <section class="space-y-4 rounded-xl border p-4">
-                <div>
-                    <h2 class="font-semibold">Certificaciones</h2>
-                    <p class="text-xs text-muted-foreground">El archivo es privado: solo tú y administración lo ven. La insignia de verificada se otorga tras revisarla; no se vende.</p>
-                </div>
-                <ul v-if="profile.certifications.length" class="divide-y">
-                    <li v-for="c in profile.certifications" :key="c.id" class="flex items-center gap-3 py-2">
-                        <div class="flex-1">
-                            <p class="font-medium">
-                                {{ c.title }}
-                                <BadgeCheck v-if="c.verified" class="inline h-4 w-4 text-emerald-600" aria-label="Verificada" />
-                            </p>
-                            <p class="text-sm text-muted-foreground">{{ c.issuer }} {{ c.issued_on ? '· ' + c.issued_on.slice(0, 7) : '' }}</p>
-                        </div>
-                        <a v-if="c.has_file" :href="route('certifications.file', c.id)" class="text-sm underline">Archivo</a>
-                        <Button variant="ghost" size="icon" aria-label="Eliminar" @click="remove('professional.certifications.destroy', c.id, c.title)"><Trash2 class="h-4 w-4" /></Button>
-                    </li>
-                </ul>
-                <form v-if="profile.certifications.length < limits.certifications" class="grid gap-3 sm:grid-cols-2" @submit.prevent="addCert">
-                    <Input v-model="cert.title" placeholder="Nombre de la certificación" required />
-                    <Input v-model="cert.issuer" placeholder="Institución" />
-                    <Input v-model="cert.issued_on" type="date" aria-label="Fecha de emisión" />
-                    <input type="file" accept=".pdf,image/jpeg,image/png" class="text-sm" aria-label="Archivo" @change="cert.file = ($event.target as HTMLInputElement).files?.[0] ?? null" />
-                    <InputError class="sm:col-span-2" :message="cert.errors.title || cert.errors.file" />
-                    <div class="sm:col-span-2"><Button variant="outline" :disabled="cert.processing">Agregar certificación</Button></div>
                 </form>
             </section>
 

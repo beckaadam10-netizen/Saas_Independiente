@@ -87,3 +87,10 @@ Todo se calcula desde los registros, sin cifras cargadas a mano.
 **Comercial:** embudo (publicadas → con oferta → contratadas → completadas), solicitudes y contrataciones por mes, categorías con más demanda, nuevos usuarios y Premium activos.
 
 **Estadísticas del profesional:** las básicas son para todos. Las completas (evolución mensual, tasa de éxito y créditos invertidos) se habilitan con el beneficio Premium `advanced_stats`.
+
+## Perfil profesional y calificaciones (2026-12-26)
+
+- El perfil tiene solo datos básicos (foto, título, descripción, años de experiencia, ciudad, teléfono privado, disponibilidad) y el portafolio. Experiencia, formación y certificaciones ya no se cargan desde la pantalla; lo existente se conserva.
+- El **título profesional** se elige entre las categorías principales del catálogo, no se escribe. Al guardar, el título es el nombre de las categorías y se asignan **todas** sus especialidades activas, que es lo que usa el emparejamiento con solicitudes.
+- El tope se cuenta por categoría: `specialties_max_free` (5) en la cuenta gratuita y el beneficio `specialties_max` (15) en Premium.
+- Al completarse un trabajo, cliente y profesional reciben una notificación para calificarse: de 1 a 5 estrellas, con comentario opcional, una vez cada uno.

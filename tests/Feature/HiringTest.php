@@ -223,6 +223,15 @@ class HiringTest extends TestCase
         $this->assertSame(HiringStatus::Completed, $hiring->fresh()->status);
         $this->assertSame(RequestStatus::Completed, $this->request->fresh()->status);
         $this->actingAs($this->client)->post("/contrataciones/{$hiring->id}/cancelar", ['reason' => 'Ya no lo necesito'])->assertSessionHasErrors('hiring');
+
+        // Al terminar, ambas partes reciben la invitación a calificarse.
+        $titles = fn (\App\Models\User $u) => $u->fresh()->notifications->pluck('data.title');
+        $this->assertContains('Califica al profesional', $titles($this->client));
+        $this->assertContains('Califica al cliente', $titles($this->chosen->user));
+        // Y ambas pueden calificar con estrellas, con comentario opcional.
+        $this->actingAs($this->client)->post("/contrataciones/{$hiring->id}/calificar", ['rating' => 5])->assertSessionHasNoErrors();
+        $this->actingAs($this->chosen->user)->post("/contrataciones/{$hiring->id}/calificar", ['rating' => 4, 'comment' => 'Cliente puntual'])->assertSessionHasNoErrors();
+        $this->assertSame(2, \App\Models\Review::where('service_hiring_id', $hiring->id)->count());
     }
 
     public function test_cancellation_refund_depends_on_configured_policy(): void

@@ -64,7 +64,7 @@ function sectionsFor(role: string | undefined): NavSection[] {
                     { title: 'Estadísticas', href: '/profesional/estadisticas', icon: ChartColumn },
                 ] },
                 { label: 'Mi perfil', tone: 'fuchsia', items: [
-                    { title: 'Perfil y CV', href: '/profesional/perfil', icon: UserRound },
+                    { title: 'Mi perfil', href: '/profesional/perfil', icon: UserRound },
                     { title: 'Zonas y horario', href: '/profesional/zonas', icon: MapPin },
                 ] },
             ];

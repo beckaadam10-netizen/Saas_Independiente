@@ -22,6 +22,7 @@ class ProfileTest extends TestCase
         parent::setUp();
         Storage::fake('public');
         Storage::fake('local');
+        $this->seed(\Database\Seeders\CatalogSeeder::class); // el título profesional se elige del catálogo
         $this->pro = $this->makeUser(UserRole::Professional);
     }
 
@@ -51,16 +52,50 @@ class ProfileTest extends TestCase
 
     public function test_professional_updates_profile_but_cannot_self_verify(): void
     {
+        $electric = \App\Models\Category::where('name', 'Electricidad')->sole();
         $this->actingAs($this->pro)->put('/profesional/perfil', [
-            'headline' => 'Electricista domiciliario', 'bio' => 'Instalaciones y reparaciones.', 'years_experience' => 8,
+            'category_ids' => [$electric->id], 'headline' => 'Texto libre ignorado', 'bio' => 'Instalaciones y reparaciones.', 'years_experience' => 8,
             'city' => 'La Paz', 'is_available' => true, 'phone' => '+591 70000000', 'verified_at' => now()->toDateTimeString(),
         ])->assertSessionHasNoErrors();
 
         $profile = $this->profile();
-        $this->assertSame('Electricista domiciliario', $profile->headline);
+        $this->assertSame('Electricidad', $profile->headline);
         $this->assertTrue($profile->is_available);
         $this->assertNull($profile->verified_at);
         $this->assertSame('+591 70000000', $this->pro->fresh()->phone);
+    }
+
+    public function test_professional_title_is_chosen_from_categories_and_drives_matching(): void
+    {
+        $cats = \App\Models\Category::whereNull('parent_id')->orderBy('sort_order')->orderBy('name')->get();
+        $base = ['bio' => null, 'years_experience' => 3, 'city' => 'La Paz', 'is_available' => true];
+
+        // Sin categorías, con una inexistente o una subcategoría: no se guarda.
+        $this->actingAs($this->pro)->put('/profesional/perfil', $base + ['category_ids' => []])->assertSessionHasErrors('category_ids');
+        $this->actingAs($this->pro)->put('/profesional/perfil', $base + ['category_ids' => [999999]])->assertSessionHasErrors('category_ids.0');
+        $child = \App\Models\Category::whereNotNull('parent_id')->first();
+        if ($child) {
+            $this->actingAs($this->pro)->put('/profesional/perfil', $base + ['category_ids' => [$child->id]])->assertSessionHasErrors('category_ids.0');
+        }
+        // Más categorías que el límite gratuito.
+        $limit = PlatformSetting::get('specialties_max_free');
+        $this->actingAs($this->pro)->put('/profesional/perfil', $base + ['category_ids' => $cats->take($limit + 1)->pluck('id')->all()])->assertSessionHasErrors('category_ids');
+
+        // Dos categorías: el título las nombra y se asignan todas sus especialidades.
+        [$a, $b] = [$cats[0], $cats[1]];
+        $this->actingAs($this->pro)->put('/profesional/perfil', $base + ['category_ids' => [$b->id, $a->id]])->assertSessionHasNoErrors();
+        $profile = $this->profile()->fresh('specialties.category');
+        $this->assertSame("{$a->name} · {$b->name}", $profile->headline);
+        $expected = \App\Models\Specialty::selectable()->whereHas('category', fn ($q) => $q->whereIn('id', [$a->id, $b->id])->orWhereIn('parent_id', [$a->id, $b->id]))->count();
+        $this->assertSame($expected, $profile->specialties->count());
+        $this->assertGreaterThan(0, $expected);
+
+        // La página de edición devuelve las categorías elegidas.
+        $this->actingAs($this->pro)->get('/profesional/perfil')->assertInertia(fn ($p) => $p->component('professional/Profile')->where('selectedCategories', fn ($ids) => collect($ids)->sort()->values()->all() === collect([$a->id, $b->id])->sort()->values()->all()));
+
+        // Cambiar a una sola categoría quita las especialidades de la otra.
+        $this->actingAs($this->pro)->put('/profesional/perfil', $base + ['category_ids' => [$a->id]])->assertSessionHasNoErrors();
+        $this->assertTrue($this->profile()->fresh('specialties.category')->specialties->every(fn ($s) => ($s->category->parent_id ?? $s->category_id) === $a->id));
     }
 
     public function test_photo_must_be_a_valid_image(): void

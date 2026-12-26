@@ -151,6 +151,10 @@ class AdminPanelTest extends TestCase
         $this->actingAs($user)->post('/profesional/perfil/verificacion')->assertSessionHas('success');
         $this->assertSame(0, WalletTransaction::count()); // la verificación no cuesta créditos
 
+        // La lista del administrador muestra la solicitud pendiente.
+        $this->actingAs($this->admin)->get('/admin/verificaciones')->assertOk()
+            ->assertInertia(fn ($p) => $p->component('admin/Verifications')->has('profiles', 1)->where('profiles.0.id', $this->pro->id));
+
         $this->actingAs($user)->post("/admin/verificaciones/{$this->pro->id}", ['approve' => true])->assertForbidden();
         $this->actingAs($this->admin)->post("/admin/verificaciones/{$this->pro->id}", ['approve' => false])->assertSessionHasErrors('note');
         $this->actingAs($this->admin)->post("/admin/verificaciones/{$this->pro->id}", ['approve' => true])->assertSessionHasNoErrors();

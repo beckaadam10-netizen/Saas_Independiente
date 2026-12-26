@@ -19,7 +19,7 @@ class ProfessionalProfile extends Model
 
     protected function casts(): array
     {
-        return ['is_available' => 'boolean', 'verified_at' => 'datetime', 'years_experience' => 'integer'];
+        return ['is_available' => 'boolean', 'verified_at' => 'datetime', 'verification_requested_at' => 'datetime', 'years_experience' => 'integer'];
     }
 
     public function user(): BelongsTo

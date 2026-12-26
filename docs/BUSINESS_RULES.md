@@ -68,3 +68,9 @@ Solo **reordena** profesionales ya elegibles (zona que cubre al cliente, disponi
 - Premium y promociones nunca reemplazan los controles de seguridad ni la verificación: la insignia de verificado solo la otorga administración.
 
 Todos los pesos se editan en Administración → Parámetros, con auditoría.
+## Verificación, reseñas y reclamos (Fase 11)
+
+- **Verificación:** el profesional la solicita gratis, con su perfil completo (título, foto y teléfono). Administración revisa el perfil y las certificaciones y aprueba o rechaza con motivo. Nunca se vende ni la incluye Premium.
+- **Reseñas:** solo sobre contrataciones completadas, una por cada parte, de 1 a 5 estrellas. Las que recibe un profesional alimentan su posicionamiento. Administración puede ocultar reseñas abusivas con motivo, y al ocultarlas dejan de sumar.
+- **Reclamos:** cualquiera de las partes puede reclamar (uno abierto a la vez). Administración lo resuelve o lo rechaza y puede devolver los créditos de la contratación, una sola vez. Así se aplica la política por defecto `claim_review`.
+- **Notificaciones:** se envían solo si la transacción se confirma, y nunca incluyen datos de contacto ni ubicación.

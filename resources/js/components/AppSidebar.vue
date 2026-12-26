@@ -4,7 +4,7 @@ import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { Briefcase, Crown, Handshake, Inbox, MapPin, Megaphone, Search, Shapes, Shield, SlidersHorizontal, Receipt, Tag, UserRound, Wallet } from 'lucide-vue-next';
+import { AlertTriangle, BadgeCheck, Bell, Briefcase, Crown, ScrollText, Star, Users, Handshake, Inbox, MapPin, Megaphone, Search, Shapes, Shield, SlidersHorizontal, Receipt, Tag, UserRound, Wallet } from 'lucide-vue-next';
 import { computed } from 'vue';
 import AppLogo from './AppLogo.vue';
 
@@ -12,10 +12,21 @@ const page = usePage<SharedData>();
 
 // El menú depende del rol; el backend igual protege cada ruta con role:.
 const mainNavItems = computed<NavItem[]>(() => {
-    switch (page.props.auth.user?.role) {
+    const unread = (page.props as { unreadNotifications?: number }).unreadNotifications ?? 0;
+    const bell = { title: unread ? `Notificaciones (${unread})` : 'Notificaciones', href: '/notificaciones', icon: Bell };
+    return [...itemsFor(page.props.auth.user?.role), bell];
+});
+
+function itemsFor(role: string | undefined): NavItem[] {
+    switch (role) {
         case 'admin':
             return [
                 { title: 'Administración', href: '/admin', icon: Shield },
+                { title: 'Usuarios', href: '/admin/usuarios', icon: Users },
+                { title: 'Verificaciones', href: '/admin/verificaciones', icon: BadgeCheck },
+                { title: 'Reclamos', href: '/admin/reclamos', icon: AlertTriangle },
+                { title: 'Reseñas', href: '/admin/resenas', icon: Star },
+                { title: 'Auditoría', href: '/admin/auditoria', icon: ScrollText },
                 { title: 'Catálogo', href: '/admin/catalogo', icon: Shapes },
                 { title: 'Pagos', href: '/admin/pagos', icon: Receipt },
                 { title: 'Billeteras', href: '/admin/billeteras', icon: Wallet },
@@ -41,7 +52,7 @@ const mainNavItems = computed<NavItem[]>(() => {
                 { title: 'Cerca de mí', href: '/cliente/cerca', icon: MapPin },
             ];
     }
-});
+}
 </script>
 
 <template>

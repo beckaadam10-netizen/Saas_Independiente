@@ -33,6 +33,9 @@ MySQL 8 en producción (MariaDB 10.4 en desarrollo local), `utf8mb4`. Llaves for
 | `premium_subscriptions` | Compras de Premium (copia de precio y duración, estado, vigencia) | Una sola pendiente por usuario (validado); vigencia por `starts_at`/`ends_at` |
 | `promotions` | Catálogo de promociones (tipo, duración, activa) | `code` único; precio en `pricing_rules` |
 | `promotion_campaigns` | Promoción comprada o activada (vigencia, créditos, si fue incluida por Premium) | `wallet_transaction_id` único; fechas `DATETIME` |
+| `reviews` | Calificaciones 1–5 en ambos sentidos, sobre contrataciones completadas | Única por (contratación, autor); CHECK 1–5; `hidden_at` para moderación |
+| `complaints` | Reclamos de una parte de la contratación | Uno abierto por (contratación, autor); la resolución puede devolver créditos una vez |
+| `notifications` | Notificaciones dentro de la app (Laravel) | Sin datos de contacto en el texto |
 | `professional_specialties` | Especialidades de cada profesional | Par único (`prof_specialty_unique`); límite configurable `specialties_max_free` |
 
 **Decisión:** `recharge_payments` se generalizó en `payments` (polimórfica), para reutilizarla en Premium sin duplicar tablas.

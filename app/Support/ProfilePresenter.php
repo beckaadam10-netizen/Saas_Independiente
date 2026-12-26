@@ -25,6 +25,12 @@ final class ProfilePresenter
             'premium' => (bool) app(\App\Services\PremiumService::class)->benefit($p->user, 'premium_badge'),
             'photo_url' => $p->photoUrl(),
             'member_since' => $p->created_at->format('Y-m'),
+            'rating' => \App\Services\ReviewService::summaryFor($p->user_id),
+            'reviews' => \App\Models\Review::visible()->where('reviewee_id', $p->user_id)->where('direction', \App\Models\Review::TO_PROFESSIONAL)
+                ->with('reviewer:id,name')->latest()->limit(5)->get()
+                ->map(fn ($r) => ['rating' => $r->rating, 'comment' => $r->comment, 'author' => strtok($r->reviewer->name, ' '), 'date' => $r->created_at->format('Y-m-d')])->values(),
+            'cv_highlighted' => \App\Models\PromotionCampaign::running()->where('professional_profile_id', $p->id)->whereHas('promotion', fn ($q) => $q->where('type', 'cv'))->exists(),
+            'verification_requested' => $p->verification_requested_at !== null && $p->verified_at === null,
             'specialties' => $p->specialties->map(fn ($s) => ['id' => $s->id, 'name' => $s->name])->values(),
             'experiences' => $p->experiences->map(fn (ProfessionalExperience $e) => [
                 'id' => $e->id,

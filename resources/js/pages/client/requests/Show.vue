@@ -4,6 +4,7 @@ import StatusBadge from '@/components/StatusBadge.vue';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { formatBs, formatDate } from '@/lib/format';
+import FeedbackPanel from '@/components/FeedbackPanel.vue';
 import HiringActions from '@/components/HiringActions.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { BadgeCheck, UserRound } from 'lucide-vue-next';
@@ -69,6 +70,7 @@ function cancel() {
                 </div>
                 <p v-if="request.hiring.cancellation_reason" class="text-sm text-muted-foreground">Motivo de cancelación: {{ request.hiring.cancellation_reason }}</p>
                 <HiringActions :hiring="request.hiring" />
+                <FeedbackPanel :hiring="request.hiring as any" reviewee-label="al profesional" />
             </section>
 
             <section v-else class="space-y-3">                <h2 class="font-semibold">Ofertas ({{ request.offers.length }})</h2>

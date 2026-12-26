@@ -63,6 +63,8 @@ class NearbyController extends Controller
                 'verified' => $p->verified_at !== null,
                 'sponsored' => (bool) $p->sponsored,
                 'featured' => (bool) $p->featured,
+                'cv_highlighted' => (bool) $p->cv_highlighted,
+                'rating' => \App\Services\ReviewService::summaryFor($p->user_id),
                 'specialties' => $p->specialties->pluck('name')->take(3)->values(),
                 // Distancia redondeada a 0,5 km: no permite triangular la ubicación.
                 'distance_km' => max(0.5, round($p->distance_km * 2) / 2),

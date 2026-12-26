@@ -102,6 +102,7 @@ class PaymentService
             $payable = $payment->payable()->lockForUpdate()->firstOrFail();
             $payable->onPaymentApproved($payment);
             $payment->forceFill(['status' => 'approved', 'reviewed_by' => $admin->id, 'reviewed_at' => now()])->save();
+            Notifier::send($payment->user, 'Pago aprobado', $payable->paymentDescription());
             $this->audit->record('payment.approved', $payment, ['status' => 'pending'], ['status' => 'approved', 'payable' => $payable->paymentDescription()]);
         });
     }
@@ -135,6 +136,9 @@ class PaymentService
                 'reviewed_by' => $admin?->id,
                 'reviewed_at' => $admin ? now() : null,
             ])->save();
+            if ($status === 'rejected') {
+                Notifier::send($payment->user, 'Pago rechazado', "Motivo: {$reason}");
+            }
             $this->audit->record("payment.{$status}", $payment, ['status' => 'pending'], ['status' => $status, 'reason' => $reason]);
         });
     }

@@ -43,6 +43,9 @@ class ServiceRequestService
                     $request->attachments()->forceCreate(['service_request_id' => $request->id, 'path' => $path]);
                 }
 
+                $id = $request->id;
+                DB::afterCommit(fn () => \App\Jobs\NotifyMatchingProfessionals::dispatch($id));
+
                 return $request;
             });
         } catch (\Throwable $e) {
@@ -121,6 +124,7 @@ class ServiceRequestService
                 $request->status = RequestStatus::ReceivingOffers;
                 $request->save();
             }
+            Notifier::send($request->client, 'Nueva oferta', "Recibiste una oferta para: {$request->title}", route('client.requests.show', $request->id, false));
 
             return $offer;
         });
@@ -162,6 +166,7 @@ class ServiceRequestService
             $request->confirmation_due_at = now()->addHours(PlatformSetting::get('hiring_confirmation_hours'));
             $request->save();
 
+            Notifier::send($offer->professional->user, '¡Te eligieron!', "Confirma si realizarás: {$request->title}", route('professional.requests.show', $request->id, false));
             $this->audit->record('request.offer_selected', $request, null, ['offer_id' => $offer->id, 'amount' => (string) $offer->amount]);
         });
     }

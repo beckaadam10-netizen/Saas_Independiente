@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FeedbackPanel from '@/components/FeedbackPanel.vue';
 import HiringActions from '@/components/HiringActions.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -39,6 +40,7 @@ const mapUrl = (l: { lat: number; lng: number }) => `https://www.openstreetmap.o
                 </div>
                 <p v-if="h.cancellation_reason" class="text-sm text-muted-foreground">Motivo de cancelación: {{ h.cancellation_reason }}</p>
                 <HiringActions :hiring="h" />
+                <FeedbackPanel :hiring="h as any" reviewee-label="al cliente" />
             </article>
         </div>
     </AppLayout>

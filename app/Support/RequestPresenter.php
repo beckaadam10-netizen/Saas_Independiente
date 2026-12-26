@@ -103,9 +103,17 @@ final class RequestPresenter
         return $data;
     }
 
-    private static function hiringBase(ServiceHiring $h): array
+    private static function hiringBase(ServiceHiring $h, int $viewerId): array
     {
+        $reviewed = \App\Models\Review::where('service_hiring_id', $h->id)->where('reviewer_id', $viewerId)->exists();
+        $complaint = \App\Models\Complaint::where('service_hiring_id', $h->id)->where('complainant_id', $viewerId)->latest('id')->first();
+
         return [
+            'can_review' => $h->status === HiringStatus::Completed && ! $reviewed,
+            'reviewed' => $reviewed,
+            'complaint' => $complaint ? ['status' => $complaint->status, 'status_label' => \App\Models\Complaint::STATUS_LABELS[$complaint->status], 'resolution' => $complaint->resolution] : null,
+            'can_complain' => ! $complaint || $complaint->status !== 'open',
+            'complaint_types' => \App\Models\Complaint::TYPES,
             'id' => $h->id,
             'status' => $h->status->value,
             'status_label' => $h->status->label(),
@@ -123,7 +131,7 @@ final class RequestPresenter
     {
         $h->loadMissing('professional.user');
 
-        return array_merge(self::hiringBase($h), [
+        return array_merge(self::hiringBase($h, $h->client_id), [
             'can_start' => false, // iniciar el trabajo es solo del profesional
             'contact' => ['name' => $h->professional->user->name, 'phone' => $h->professional->user->phone, 'profile_id' => $h->professional->id],
         ]);
@@ -132,9 +140,9 @@ final class RequestPresenter
     /** El profesional ve nombre completo, teléfono, dirección y ubicación EXACTA del cliente. */
     public static function hiringForProfessional(ServiceHiring $h): array
     {
-        $h->loadMissing(['client', 'request.category']);
+        $h->loadMissing(['client', 'request.category', 'professional']);
 
-        return self::hiringBase($h) + [
+        return self::hiringBase($h, $h->professional->user_id) + [
             'credits_charged' => $h->credits_charged,
             'request' => ['id' => $h->request->id, 'title' => $h->request->title, 'category' => $h->request->category?->name],
             'contact' => [

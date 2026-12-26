@@ -75,6 +75,7 @@ class HiringService
             $request->confirmation_due_at = null;
             $request->save();
 
+            Notifier::send($request->client, 'Contratación confirmada', "El profesional confirmó: {$request->title}. Ya puedes ver su contacto.", route('client.requests.show', $request->id, false));
             $this->audit->record('hiring.confirmed', $hiring, null, ['request_id' => $request->id, 'credits' => $credits, 'agreed_amount' => (string) $offer->amount]);
 
             return $hiring;
@@ -128,6 +129,7 @@ class HiringService
         $request->confirmation_due_at = null;
         $request->status = RequestStatus::ReceivingOffers;
         $request->save();
+        Notifier::send($request->client, 'Elige otra oferta', "El profesional no tomó el trabajo: {$request->title}. Puedes elegir otra oferta.", route('client.requests.show', $request->id, false));
         $this->audit->record('hiring.selection_released', $request, null, ['offer_id' => $offer?->id, 'reason' => $reason]);
     }
 

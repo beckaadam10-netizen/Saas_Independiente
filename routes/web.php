@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminPanelController;
 use App\Http\Controllers\Admin\CatalogController;
+use App\Http\Controllers\FeedbackController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Admin\PaymentAdminController;
 use App\Http\Controllers\Admin\PremiumAdminController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -47,6 +50,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('perfil', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::put('perfil', [ProfileController::class, 'update'])->name('profile.update');
         Route::post('perfil/foto', [ProfileController::class, 'updatePhoto'])->name('profile.photo');
+        Route::post('perfil/verificacion', [ProfileController::class, 'requestVerification'])->name('profile.verification');
 
         Route::post('experiencias', [ProfileItemsController::class, 'storeExperience'])->name('experiences.store');
         Route::put('experiencias/{experience}', [ProfileItemsController::class, 'updateExperience'])->name('experiences.update');
@@ -84,12 +88,28 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('contrataciones/{id}/iniciar', [HiringController::class, 'start'])->name('hirings.start');
     Route::post('contrataciones/{id}/completar', [HiringController::class, 'complete'])->name('hirings.complete');
     Route::post('contrataciones/{id}/cancelar', [HiringController::class, 'cancel'])->name('hirings.cancel');
+    Route::post('contrataciones/{id}/calificar', [FeedbackController::class, 'review'])->middleware('throttle:10,1')->name('hirings.review');
+    Route::post('contrataciones/{id}/reclamo', [FeedbackController::class, 'complain'])->middleware('throttle:5,60')->name('hirings.complaint');
+
+    Route::get('notificaciones', [NotificationController::class, 'index'])->name('notifications');
+    Route::post('notificaciones/leidas', [NotificationController::class, 'readAll'])->name('notifications.read_all');
+    Route::get('notificaciones/{id}', [NotificationController::class, 'open'])->name('notifications.open');
 
     // Dueño o administrador (se verifica en el controlador).
     Route::get('certificaciones/{certification}/archivo', [ProfileItemsController::class, 'certificationFile'])->name('certifications.file');
 
     Route::middleware('role:admin')->prefix('admin')->group(function () {
-        Route::get('/', fn () => Inertia::render('admin/Home'))->name('admin.home');
+        Route::get('/', [AdminPanelController::class, 'dashboard'])->name('admin.home');
+        Route::get('usuarios', [AdminPanelController::class, 'users'])->name('admin.users');
+        Route::post('usuarios/{user}/suspension', [AdminPanelController::class, 'toggleSuspension'])->name('admin.users.suspension');
+        Route::get('verificaciones', [AdminPanelController::class, 'verifications'])->name('admin.verifications');
+        Route::post('verificaciones/{profile}', [AdminPanelController::class, 'decideVerification'])->name('admin.verifications.decide');
+        Route::post('certificaciones/{certification}/verificar', [AdminPanelController::class, 'toggleCertification'])->name('admin.certifications.toggle');
+        Route::get('reclamos', [AdminPanelController::class, 'complaints'])->name('admin.complaints');
+        Route::post('reclamos/{complaint}/resolver', [AdminPanelController::class, 'resolveComplaint'])->name('admin.complaints.resolve');
+        Route::get('resenas', [AdminPanelController::class, 'reviews'])->name('admin.reviews');
+        Route::post('resenas/{review}/visibilidad', [AdminPanelController::class, 'toggleReview'])->name('admin.reviews.toggle');
+        Route::get('auditoria', [AdminPanelController::class, 'audit'])->name('admin.audit');
         Route::get('catalogo', [CatalogController::class, 'index'])->name('admin.catalog');
         Route::get('billeteras', [WalletAdminController::class, 'index'])->name('admin.wallets');
         Route::get('billeteras/{user}', [WalletAdminController::class, 'show'])->name('admin.wallets.show');

@@ -39,6 +39,9 @@ class RankingService
         $completed = DB::table('service_hirings')->whereIn('professional_profile_id', $ids)->where('status', HiringStatus::Completed->value)
             ->groupBy('professional_profile_id')->pluck(DB::raw('COUNT(*)'), 'professional_profile_id');
 
+        $ratings = DB::table('reviews')->whereIn('reviewee_id', $profiles->pluck('user_id'))->whereNull('hidden_at')->where('direction', 'client_to_professional')
+            ->groupBy('reviewee_id')->pluck(DB::raw('AVG(rating)'), 'reviewee_id');
+
         $campaigns = PromotionCampaign::running()->whereIn('professional_profile_id', $ids)->with('promotion:id,type')->get()->groupBy('professional_profile_id');
 
         $premiumBoost = $this->premiumBoosts($profiles->pluck('user_id')->all());
@@ -48,7 +51,7 @@ class RankingService
                 + ($p->verified_at ? $w('ranking_points_verified') : 0)
                 + min($p->years_experience, $w('ranking_experience_cap_years')) * $w('ranking_points_per_experience_year')
                 + min((int) ($completed[$p->id] ?? 0), $w('ranking_completed_cap')) * $w('ranking_points_per_completed_job');
-            // Calificaciones: se sumarán cuando exista el módulo de reseñas (peso ranking_points_per_rating_star).
+            $organic += (float) ($ratings[$p->user_id] ?? 0) * $w('ranking_points_per_rating_star');
 
             $running = $campaigns->get($p->id, collect());
             $featured = $running->contains(fn ($c) => $c->promotion->type === 'featured');

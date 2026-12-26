@@ -32,6 +32,7 @@ class ProfileController extends Controller
             'specialtyOptions' => $catalog->selectableSpecialties(),
             'selectedSpecialties' => $profile->specialties->pluck('id'),
             'profile' => ProfilePresenter::owner($profile),
+            'verificationNote' => $profile->verification_note,
             'phone' => $request->user()->phone,
             'limits' => [
                 'portfolio' => $profile->portfolioLimit(),
@@ -69,6 +70,21 @@ class ProfileController extends Controller
         }
 
         return back()->with('success', 'Fotografía actualizada.');
+    }
+
+    /** Solicita la verificación (gratuita). Administración revisa perfil y certificaciones. */
+    public function requestVerification(Request $request): RedirectResponse
+    {
+        $profile = $this->profile($request);
+        if ($profile->verified_at || $profile->verification_requested_at) {
+            return back()->with('error', 'Tu verificación ya está aprobada o en revisión.');
+        }
+        if (! $profile->headline || ! $profile->photo_path || ! $request->user()->phone) {
+            return back()->with('error', 'Completa tu título, fotografía y teléfono antes de solicitar la verificación.');
+        }
+        $profile->forceFill(['verification_requested_at' => now(), 'verification_note' => null])->save();
+
+        return back()->with('success', 'Solicitud de verificación enviada. Es gratuita: administración revisará tu perfil y certificaciones.');
     }
 
     /** Perfil público: sin teléfono ni correo (el contacto se habilita al confirmar una contratación). */

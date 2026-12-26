@@ -10,7 +10,7 @@ import { computed, ref } from 'vue';
 
 interface Pro {
     id: number; name: string; headline: string | null; photo_url: string | null; verified: boolean;
-    specialties: string[]; distance_km: number; markers: MapPoint[]; sponsored: boolean; featured: boolean;
+    specialties: string[]; distance_km: number; markers: MapPoint[]; sponsored: boolean; featured: boolean; cv_highlighted: boolean; rating: { avg: number | null; count: number };
 }
 const props = defineProps<{
     location: { lat: number; lng: number; label: string | null } | null;
@@ -85,6 +85,7 @@ const youAreHere = computed(() => (picked.value ? { ...picked.value, label: 'Tu 
                                 <span v-if="p.sponsored" class="rounded border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Patrocinado</span></span>
                             <span class="block truncate text-sm text-muted-foreground">{{ p.headline || p.specialties.join(', ') }}</span>
                         </span>
+                        <span v-if="p.rating.count" class="text-xs">★ {{ String(p.rating.avg).replace('.', ',') }}</span>
                         <span class="text-sm text-muted-foreground">~{{ String(p.distance_km).replace('.', ',') }} km</span>
                     </Link>
                 </li>

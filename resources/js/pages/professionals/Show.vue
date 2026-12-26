@@ -21,12 +21,14 @@ const period = (from: string, to: string | null) => `${from.slice(0, 4)} – ${t
                     <h1 class="flex items-center justify-center gap-2 text-2xl font-semibold sm:justify-start">
                         {{ profile.name }}
                         <span v-if="profile.verified" class="inline-flex items-center gap-1 text-sm font-medium text-emerald-700 dark:text-emerald-400"><BadgeCheck class="h-5 w-5" /> Verificado</span>
+                        <span v-if="profile.cv_highlighted" class="inline-flex items-center rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-900 dark:bg-sky-900/40 dark:text-sky-100">CV destacado</span>
                         <span v-if="profile.premium" class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-100"><Crown class="h-3.5 w-3.5" /> Premium</span>
                     </h1>
                     <p class="text-muted-foreground">{{ profile.headline || 'Profesional independiente' }}</p>
                     <p class="flex items-center justify-center gap-3 text-sm text-muted-foreground sm:justify-start">
                         <span v-if="profile.city" class="inline-flex items-center gap-1"><MapPin class="h-4 w-4" /> {{ profile.city }}</span>
                         <span>{{ profile.years_experience }} años de experiencia</span>
+                        <span v-if="profile.rating.count">★ {{ String(profile.rating.avg).replace('.', ',') }} ({{ profile.rating.count }})</span>
                         <span :class="profile.is_available ? 'text-emerald-700 dark:text-emerald-400' : ''">{{ profile.is_available ? 'Disponible' : 'No disponible' }}</span>
                     </p>
                 </div>
@@ -64,6 +66,16 @@ const period = (from: string, to: string | null) => `${from.slice(0, 4)} – ${t
                     <li v-for="c in profile.certifications" :key="c.id" class="flex items-center gap-2">
                         {{ c.title }} <span class="text-sm text-muted-foreground">{{ c.issuer }}</span>
                         <span v-if="c.verified" class="inline-flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400"><BadgeCheck class="h-4 w-4" /> Verificada</span>
+                    </li>
+                </ul>
+            </section>
+
+            <section v-if="profile.reviews.length" class="space-y-3">
+                <h2 class="font-semibold">Opiniones de clientes</h2>
+                <ul class="space-y-2">
+                    <li v-for="(r, i) in profile.reviews" :key="i" class="rounded-lg border p-3 text-sm">
+                        <p><span class="text-amber-500">{{ '★'.repeat(r.rating) }}</span> <span class="text-xs text-muted-foreground">{{ r.author }} · {{ r.date }}</span></p>
+                        <p v-if="r.comment" class="mt-1">{{ r.comment }}</p>
                     </li>
                 </ul>
             </section>

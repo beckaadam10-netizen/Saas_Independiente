@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { formatBs, formatDate, formatKm } from '@/lib/format';
+import FeedbackPanel from '@/components/FeedbackPanel.vue';
 import HiringActions from '@/components/HiringActions.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
@@ -97,6 +98,7 @@ const marker = computed(() => [{ ...props.request.approx_location, label: 'Ubica
                     <p><span class="text-muted-foreground">Precio acordado:</span> {{ formatBs(request.hiring.agreed_amount) }}</p>
                 </div>
                 <HiringActions :hiring="request.hiring" />
+                <FeedbackPanel :hiring="request.hiring as any" reviewee-label="al cliente" />
             </section>
             <section v-if="!request.hiring" class="space-y-3 rounded-xl border p-4">
                 <div class="flex items-center justify-between">

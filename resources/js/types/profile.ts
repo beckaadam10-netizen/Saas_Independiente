@@ -37,6 +37,10 @@ export interface ProfessionalProfile {
     photo_url: string | null;
     member_since: string;
     specialties: { id: number; name: string }[];
+    rating: { avg: number | null; count: number };
+    reviews: { rating: number; comment: string | null; author: string; date: string }[];
+    cv_highlighted: boolean;
+    verification_requested: boolean;
     experiences: Experience[];
     certifications: Certification[];
     portfolio: PortfolioItem[];

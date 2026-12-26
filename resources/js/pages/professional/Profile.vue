@@ -15,6 +15,7 @@ const props = defineProps<{
     specialtyOptions: { group: string; items: { id: number; name: string }[] }[];
     selectedSpecialties: number[];
     experienceTypes: Record<string, string>;
+    verificationNote: string | null;
 }>();
 
 const textarea =
@@ -30,6 +31,7 @@ const info = useForm({
     is_available: props.profile.is_available,
     phone: props.phone ?? '',
 });
+const requestVerification = () => router.post(route('professional.profile.verification'), {}, keep);
 const saveInfo = () => info.put(route('professional.profile.update'), keep);
 
 // Foto
@@ -72,6 +74,8 @@ const period = (from: string, to: string | null) => `${from.slice(0, 7)} – ${t
                 </Button>
             </div>
 
+            <p v-if="verificationNote && !profile.verified" class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">Tu última solicitud de verificación fue rechazada: {{ verificationNote }}</p>
+
             <!-- Datos básicos -->
             <section class="space-y-4 rounded-xl border p-4">
                 <div class="flex items-center gap-4">
@@ -84,6 +88,8 @@ const period = (from: string, to: string | null) => `${from.slice(0, 7)} – ${t
                         <InputError :message="photo.errors.photo" />
                     </div>
                     <span v-if="profile.verified" class="ml-auto inline-flex items-center gap-1 text-sm text-emerald-700 dark:text-emerald-400"><BadgeCheck class="h-4 w-4" /> Verificado</span>
+                    <span v-else-if="profile.verification_requested" class="ml-auto text-sm text-muted-foreground">Verificación en revisión</span>
+                    <Button v-else variant="outline" size="sm" class="ml-auto" @click="requestVerification">Solicitar verificación (gratis)</Button>
                 </div>
 
                 <form class="grid gap-4 sm:grid-cols-2" @submit.prevent="saveInfo">

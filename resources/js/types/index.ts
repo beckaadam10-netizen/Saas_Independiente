@@ -14,6 +14,13 @@ export interface NavItem {
     href: string;
     icon?: LucideIcon;
     isActive?: boolean;
+    badge?: number | string;
+}
+
+export interface NavSection {
+    label: string;
+    tone: 'indigo' | 'sky' | 'emerald' | 'amber' | 'fuchsia' | 'slate';
+    items: NavItem[];
 }
 
 export interface SharedData {

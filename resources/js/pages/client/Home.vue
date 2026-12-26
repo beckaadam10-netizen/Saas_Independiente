@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { categoryIcon } from '@/lib/categoryIcons';
+import { toneChip, toneCycle } from '@/lib/tones';
 import { Head, Link } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
@@ -35,9 +36,11 @@ const filtered = computed(() => {
                     v-for="c in filtered"
                     :key="c.id"
                     :href="route('client.requests.create', { category_id: c.id })"
-                    class="flex flex-col items-center gap-2 rounded-xl border p-3 text-center text-xs font-medium transition-colors hover:bg-muted"
+                    class="flex flex-col items-center gap-2 rounded-xl border bg-card p-3 text-center text-xs font-medium transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5"
                 >
-                    <component :is="categoryIcon(c.icon)" class="h-6 w-6 text-primary" />
+                    <span :class="['grid size-11 place-items-center rounded-xl', toneChip[toneCycle[categories.indexOf(c) % toneCycle.length]]]">
+                        <component :is="categoryIcon(c.icon)" class="size-6" />
+                    </span>
                     {{ c.name }}
                 </Link>
             </div>

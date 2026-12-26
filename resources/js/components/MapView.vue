@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { router } from '@inertiajs/vue3';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-export interface MapPoint { lat: number; lng: number; label?: string }
+export interface MapPoint { lat: number; lng: number; label?: string; /** Al hacer clic se abre esta página. */ href?: string }
 export interface MapCircle extends MapPoint { radiusKm: number }
 
 const props = withDefaults(
@@ -15,9 +16,11 @@ const props = withDefaults(
         /** Punto elegido por el usuario (se dibuja destacado). */
         selected?: MapPoint | null;
         pickable?: boolean;
+        /** Ajusta la vista para que se vean todos los marcadores. */
+        fitMarkers?: boolean;
         label: string;
     }>(),
-    { zoom: 13, circles: () => [], markers: () => [], selected: null, pickable: false, center: null },
+    { zoom: 13, circles: () => [], markers: () => [], selected: null, pickable: false, center: null, fitMarkers: false },
 );
 const emit = defineEmits<{ pick: [MapPoint] }>();
 
@@ -36,15 +39,21 @@ function draw() {
             .bindTooltip(c.label ?? '')
             .addTo(layer!),
     );
-    props.markers.forEach((m) =>
-        L.circleMarker([m.lat, m.lng], { radius: 7, color: '#ffffff', weight: 2, fillColor: '#257de0', fillOpacity: 1 })
+    props.markers.forEach((m) => {
+        const marker = L.circleMarker([m.lat, m.lng], { radius: 7, color: '#ffffff', weight: 2, fillColor: '#4f46e5', fillOpacity: 1 })
             .bindTooltip(m.label ?? '')
-            .addTo(layer!),
-    );
+            .addTo(layer!);
+        if (m.href) marker.on('click', () => router.visit(m.href!));
+    });
     if (props.selected) {
         L.circleMarker([props.selected.lat, props.selected.lng], { radius: 9, color: '#ffffff', weight: 3, fillColor: '#f47230', fillOpacity: 1 })
             .bindTooltip(props.selected.label ?? 'Punto elegido')
             .addTo(layer);
+    }
+    if (props.fitMarkers && props.markers.length) {
+        const points = props.markers.map((m) => L.latLng(m.lat, m.lng));
+        if (props.selected) points.push(L.latLng(props.selected.lat, props.selected.lng));
+        map.fitBounds(L.latLngBounds(points), { padding: [32, 32], maxZoom: 14 });
     }
 }
 
@@ -61,7 +70,7 @@ onMounted(() => {
     draw();
 });
 
-watch(() => [props.circles, props.markers, props.selected], draw, { deep: true });
+watch(() => [props.circles, props.markers, props.selected, props.fitMarkers], draw, { deep: true });
 watch(
     () => props.center,
     (c) => c && map?.setView([c.lat, c.lng], map.getZoom()),

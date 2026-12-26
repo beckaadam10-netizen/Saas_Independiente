@@ -99,4 +99,32 @@ class GeoService
             ->limit($limit)
             ->get();
     }
+
+    /**
+     * Todos los profesionales disponibles con al menos una zona de atención,
+     * cubran o no el punto del cliente. Con punto, se ordenan por la distancia
+     * a su zona más cercana; sin punto, por nombre (distance_km queda nulo).
+     */
+    public function availableProfessionals(?float $lat, ?float $lng, array $specialtyIds = [], int $limit = 200): Collection
+    {
+        $areas = DB::table('service_areas')->select('professional_profile_id')->groupBy('professional_profile_id');
+        if ($lat !== null && $lng !== null) {
+            $distance = self::distanceSql('service_areas.lat', 'service_areas.lng');
+            $areas->selectRaw("MIN($distance) AS distance_km", [$lat, $lat, $lng]);
+        } else {
+            $areas->selectRaw('NULL AS distance_km');
+        }
+
+        return ProfessionalProfile::query()
+            ->joinSub($areas, 'near', 'near.professional_profile_id', '=', 'professional_profiles.id')
+            ->join('users', 'users.id', '=', 'professional_profiles.user_id')
+            ->select('professional_profiles.*', 'near.distance_km')
+            ->where('professional_profiles.is_available', true)
+            ->where('users.role', 'professional')->whereNull('users.suspended_at')
+            ->when($specialtyIds, fn (Builder $q) => $q->whereHas('specialties', fn ($s) => $s->whereIn('specialties.id', $specialtyIds)))
+            ->with(['user:id,name', 'specialties:id,name', 'serviceAreas'])
+            ->when($lat !== null, fn (Builder $q) => $q->orderBy('near.distance_km'), fn (Builder $q) => $q->orderBy('users.name'))
+            ->limit($limit)
+            ->get();
+    }
 }

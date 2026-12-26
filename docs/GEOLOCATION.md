@@ -23,3 +23,9 @@ La Fase 10 agregará el motor de posicionamiento (calificaciones, verificación,
 - **Ubicaciones aproximadas:** a nadie se le muestra el punto exacto de otra persona. `GeoService::approximate` lleva el punto al centro de una celda de 0,01° (~1,1 km). Es determinístico, así que repetir consultas no permite promediar y deducir el punto exacto.
 - **Distancias redondeadas:** se muestran redondeadas a 0,5 km, para que no se pueda triangular.
 - **Dirección exacta del cliente:** solo se compartirá con el profesional después de confirmar la contratación (F6).
+
+## Ver a todos en el mapa (2026-12-26)
+
+- En **Cerca de mí** el cliente elige **Me atienden** (profesionales cuya zona cubre su ubicación, con el orden del motor de posicionamiento) o **Todos en el mapa** (`?alcance=todos`): todos los profesionales disponibles, no suspendidos y con al menos una zona, de toda la aplicación.
+- En **Todos**, si el cliente tiene ubicación, se ordenan por la distancia a su zona más cercana; si no, por nombre, sin distancia. Se puede filtrar por categoría. Muestra hasta 200.
+- La privacidad es la misma: marcadores aproximados a la grilla de 0,01° y distancias redondeadas a 0,5 km. El mapa se ajusta para que se vean todos, y al tocar un punto se abre el perfil público.

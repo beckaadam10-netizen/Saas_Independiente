@@ -36,16 +36,20 @@ class NearbyController extends Controller
     {
         $user = $request->user();
         $categoryId = $request->integer('category_id') ?: null;
+        // "cobertura": los que atienden la ubicación del cliente. "todos": todos los disponibles en la aplicación.
+        $scope = $request->query('alcance') === 'todos' ? 'todos' : 'cobertura';
+
+        $specialtyIds = $categoryId
+            ? Specialty::selectable()->whereHas('category', fn ($q) => $q->where('id', $categoryId)->orWhere('parent_id', $categoryId))->pluck('specialties.id')->all()
+            : [];
 
         $professionals = collect();
-        if ($user->location_lat !== null) {
-            $specialtyIds = $categoryId
-                ? Specialty::selectable()->whereHas('category', fn ($q) => $q->where('id', $categoryId)->orWhere('parent_id', $categoryId))->pluck('specialties.id')->all()
-                : [];
-
-            $professionals = ($categoryId && ! $specialtyIds)
-                ? collect()
-                : $ranking->rank($geo->professionalsCovering($user->location_lat, $user->location_lng, $specialtyIds), $specialtyIds);
+        if ($categoryId && ! $specialtyIds) {
+            // Categoría sin especialidades activas: nadie puede atenderla.
+        } elseif ($scope === 'todos') {
+            $professionals = $geo->availableProfessionals($user->location_lat, $user->location_lng, $specialtyIds);
+        } elseif ($user->location_lat !== null) {
+            $professionals = $ranking->rank($geo->professionalsCovering($user->location_lat, $user->location_lng, $specialtyIds), $specialtyIds);
         }
 
         return Inertia::render('client/Nearby', [
@@ -55,6 +59,7 @@ class NearbyController extends Controller
                 : null,
             'categories' => $catalog->activeTree(),
             'categoryId' => $categoryId,
+            'scope' => $scope,
             'professionals' => $professionals->map(fn (ProfessionalProfile $p) => [
                 'id' => $p->id,
                 'name' => $p->user->name,
@@ -67,7 +72,7 @@ class NearbyController extends Controller
                 'rating' => \App\Services\ReviewService::summaryFor($p->user_id),
                 'specialties' => $p->specialties->pluck('name')->take(3)->values(),
                 // Distancia redondeada a 0,5 km: no permite triangular la ubicación.
-                'distance_km' => max(0.5, round($p->distance_km * 2) / 2),
+                'distance_km' => $p->distance_km === null ? null : max(0.5, round($p->distance_km * 2) / 2),
                 'markers' => $p->serviceAreas->map(fn ($a) => GeoService::approximate($a->lat, $a->lng))->values(),
             ])->values(),
             'bounds' => config('marketplace.geo.bounds'),

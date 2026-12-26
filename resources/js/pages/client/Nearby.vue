@@ -12,12 +12,13 @@ import { computed, ref } from 'vue';
 
 interface Pro {
     id: number; name: string; headline: string | null; photo_url: string | null; verified: boolean;
-    specialties: string[]; distance_km: number; markers: MapPoint[]; sponsored: boolean; featured: boolean; cv_highlighted: boolean; rating: { avg: number | null; count: number };
+    specialties: string[]; distance_km: number | null; markers: MapPoint[]; sponsored: boolean; featured: boolean; cv_highlighted: boolean; rating: { avg: number | null; count: number };
 }
 const props = defineProps<{
     location: { lat: number; lng: number; label: string | null } | null;
     categories: { id: number; name: string }[];
     categoryId: number | null;
+    scope: 'cobertura' | 'todos';
     professionals: Pro[];
 }>();
 
@@ -35,12 +36,19 @@ function saveLocation() {
     form.lng = Number(picked.value.lng.toFixed(7));
     form.put(route('client.location'), { preserveScroll: true, onSuccess: () => (editing.value = false) });
 }
-function filter(e: Event) {
-    const value = (e.target as HTMLSelectElement).value;
-    router.get(route('client.nearby'), value ? { category_id: value } : {}, { preserveScroll: true, replace: true });
+// Filtros en la URL: categoría y alcance ("todos" muestra a todos los disponibles en la aplicación).
+function go(params: { category_id?: number | string | null; alcance?: string }) {
+    const next = { category_id: props.categoryId, alcance: props.scope, ...params };
+    const query: Record<string, string | number> = {};
+    if (next.category_id) query.category_id = next.category_id;
+    if (next.alcance === 'todos') query.alcance = 'todos';
+    router.get(route('client.nearby'), query, { preserveScroll: true, replace: true });
 }
+const filter = (e: Event) => go({ category_id: (e.target as HTMLSelectElement).value || null });
 
-const markers = computed(() => props.professionals.flatMap((p) => p.markers.map((m) => ({ ...m, label: p.name }))));
+const markers = computed(() =>
+    props.professionals.flatMap((p) => p.markers.map((m) => ({ ...m, label: p.headline ? `${p.name} · ${p.headline}` : p.name, href: route('professionals.show', p.id) }))),
+);
 const youAreHere = computed(() => (picked.value ? { ...picked.value, label: 'Tu ubicación' } : null));
 </script>
 
@@ -49,7 +57,19 @@ const youAreHere = computed(() => (picked.value ? { ...picked.value, label: 'Tu 
     <AppLayout :breadcrumbs="[{ title: 'Profesionales cerca', href: '/cliente/cerca' }]">
         <div class="flex flex-1 flex-col gap-4 p-4">
             <div class="flex flex-wrap items-center gap-2">
-                <PageHeader :icon="PageIcon" tone="sky" class="mr-auto">Profesionales cerca de ti</PageHeader>
+                <PageHeader :icon="PageIcon" tone="sky" class="mr-auto">{{ scope === 'todos' ? 'Todos los profesionales' : 'Profesionales cerca de ti' }}</PageHeader>
+                <div class="inline-flex rounded-lg border bg-card p-1" role="group" aria-label="Qué profesionales ver">
+                    <button
+                        v-for="opt in [{ v: 'cobertura', t: 'Me atienden' }, { v: 'todos', t: 'Todos en el mapa' }]"
+                        :key="opt.v"
+                        type="button"
+                        :aria-pressed="scope === opt.v"
+                        :class="['rounded-md px-3 py-1.5 text-sm font-medium transition', scope === opt.v ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground']"
+                        @click="go({ alcance: opt.v })"
+                    >
+                        {{ opt.t }}
+                    </button>
+                </div>
                 <select class="h-10 rounded-md border border-input bg-background px-3 text-sm" aria-label="Categoría" :value="categoryId ?? ''" @change="filter">
                     <option value="">Todas las categorías</option>
                     <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
@@ -69,13 +89,13 @@ const youAreHere = computed(() => (picked.value ? { ...picked.value, label: 'Tu 
             </div>
 
             <div class="h-72 sm:h-96">
-                <MapView :center="picked" :markers="markers" :selected="youAreHere" :pickable="editing" :zoom="12" label="Mapa de profesionales cercanos" @pick="pick" />
+                <MapView :center="picked" :markers="markers" :selected="youAreHere" :pickable="editing" :zoom="12" :fit-markers="scope === 'todos' && !editing" label="Mapa de profesionales" @pick="pick" />
             </div>
-            <p class="text-xs text-muted-foreground">Las ubicaciones de los profesionales son aproximadas.</p>
+            <p class="text-xs text-muted-foreground">Las ubicaciones de los profesionales son aproximadas. Toca un punto para ver su perfil.<span v-if="scope === 'todos'"> En "Todos" aparecen también los que no atienden tu zona.</span></p>
 
-            <p v-if="!location" class="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Guarda tu ubicación para ver profesionales cercanos.</p>
+            <p v-if="!location && scope === 'cobertura'" class="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Guarda tu ubicación para ver profesionales cercanos.</p>
             <p v-else-if="professionals.length === 0" class="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-                No hay profesionales disponibles que atiendan tu zona en esta categoría.
+                {{ scope === 'todos' ? 'No hay profesionales disponibles en esta categoría.' : 'No hay profesionales disponibles que atiendan tu zona en esta categoría. Prueba con "Todos en el mapa".' }}
             </p>
             <ul v-else class="divide-y rounded-xl border">
                 <li v-for="p in professionals" :key="p.id">
@@ -88,7 +108,7 @@ const youAreHere = computed(() => (picked.value ? { ...picked.value, label: 'Tu 
                             <span class="block truncate text-sm text-muted-foreground">{{ p.headline || p.specialties.join(', ') }}</span>
                         </span>
                         <span v-if="p.rating.count" class="text-xs">★ {{ String(p.rating.avg).replace('.', ',') }}</span>
-                        <span class="text-sm text-muted-foreground">~{{ String(p.distance_km).replace('.', ',') }} km</span>
+                        <span v-if="p.distance_km !== null" class="text-sm text-muted-foreground">~{{ String(p.distance_km).replace('.', ',') }} km</span>
                     </Link>
                 </li>
             </ul>

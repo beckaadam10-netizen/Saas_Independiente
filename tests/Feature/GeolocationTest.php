@@ -97,6 +97,37 @@ class GeolocationTest extends TestCase
             ->assertDontSee('-68.1312345');
     }
 
+    public function test_all_scope_shows_every_available_professional_with_approximate_markers(): void
+    {
+        $client = $this->makeUser(UserRole::Client);
+        $near = $this->professional([-16.50, -68.13, 5]);                     // cubre al cliente
+        $cocha = $this->professional([-17.3935123, -66.1570123, 10]);         // lejos: no lo cubre
+        $this->professional([-16.50, -68.13, 5], available: false);          // no disponible
+        $suspended = $this->professional([-16.50, -68.13, 5]);
+        $suspended->user->forceFill(['suspended_at' => now()])->save();
+        $this->makeUser(UserRole::Professional)->professionalProfile()->create(['is_available' => true]); // sin zona: no se ubica
+
+        // Sin ubicación guardada, "todos" igual muestra a todos (sin distancia).
+        $this->actingAs($client)->get('/cliente/cerca?alcance=todos')->assertInertia(fn ($p) => $p
+            ->where('scope', 'todos')
+            ->has('professionals', 2)
+            ->where('professionals.0.distance_km', null));
+
+        $this->actingAs($client)->put('/cliente/ubicacion', ['lat' => self::LA_PAZ[0], 'lng' => self::LA_PAZ[1]]);
+
+        // "Me atienden": solo el que cubre la ubicación.
+        $this->actingAs($client)->get('/cliente/cerca')->assertInertia(fn ($p) => $p->where('scope', 'cobertura')->has('professionals', 1)->where('professionals.0.id', $near->id));
+
+        // "Todos": ambos, el más cercano primero, con marcadores aproximados.
+        $this->actingAs($client)->get('/cliente/cerca?alcance=todos')
+            ->assertInertia(fn ($p) => $p
+                ->has('professionals', 2)
+                ->where('professionals.0.id', $near->id)
+                ->where('professionals.1.id', $cocha->id)
+                ->where('professionals.1.markers.0', GeoService::approximate(-17.3935123, -66.1570123)))
+            ->assertDontSee('-17.3935123');
+    }
+
     public function test_service_areas_respect_limits_bounds_and_ownership(): void
     {
         PlatformSetting::create(['key' => 'service_areas_max', 'value' => '1', 'type' => 'int']);

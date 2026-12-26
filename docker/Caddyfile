@@ -1,0 +1,36 @@
+{
+	email {$ACME_EMAIL}
+}
+
+# HTTPS automático (Let's Encrypt) para el dominio configurado en APP_DOMAIN.
+{$APP_DOMAIN} {
+	root * /var/www/html/public
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "geolocation=(self), camera=(), microphone=()"
+		-Server
+		-X-Powered-By
+	}
+
+	# Comprobantes, certificaciones y fotos de solicitudes viven en storage/app/private:
+	# nunca se sirven directo, solo a través de rutas autorizadas de Laravel.
+	@hidden path /.env* /storage/app/private/* /*.php~
+	respond @hidden 404
+
+	request_body {
+		max_size 12MB
+	}
+
+	php_fastcgi app:9000
+	file_server
+
+	log {
+		output stdout
+		format console
+	}
+}

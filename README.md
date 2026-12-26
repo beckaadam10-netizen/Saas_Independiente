@@ -28,6 +28,10 @@ npm run dev   # en otra terminal: php artisan serve
 php artisan test   # usa la base metaline_marketplace_test
 ```
 
+## Producción
+
+Ver [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): Docker, HTTPS automático con Caddy, cola, tareas programadas y respaldos.
+
 ## Documentación
 
 Ver [docs/](docs/): reglas de negocio, arquitectura, seguridad y plan de desarrollo.

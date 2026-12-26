@@ -17,7 +17,7 @@ Cada fase se entrega con pruebas automáticas y documentación. No se avanza con
 | 11 | Panel administrativo, verificaciones, reseñas, reclamos, notificaciones | API | ✅ |
 | 12 | Reportes financieros y comerciales | BUSINESS_RULES | ✅ |
 | 13 | Pruebas integrales (concurrencia, privacidad, aislamiento) | DEVELOPMENT_PLAN | ✅ |
-| 14 | Despliegue (Docker, VPS, respaldos) | — | Pendiente |
+| 14 | Despliegue (Docker, VPS, respaldos) | DEPLOYMENT | ✅ (preparado, sin desplegar) |
 
 Nota de orden: la billetera (F7) se implementa antes de activar el cobro de la contratación (F6), que depende de ella.
 

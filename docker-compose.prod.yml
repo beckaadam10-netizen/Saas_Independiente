@@ -1,0 +1,117 @@
+# Producción: docker compose -f docker-compose.prod.yml --env-file .env up -d --build
+name: metaline
+
+x-php: &php
+  build:
+    context: .
+    dockerfile: docker/php/Dockerfile
+    target: app
+  image: metaline-app:latest
+  env_file: .env
+  restart: unless-stopped
+  depends_on:
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_started
+  volumes:
+    - storage_public:/var/www/html/storage/app/public
+    - storage_private:/var/www/html/storage/app/private
+    - storage_logs:/var/www/html/storage/logs
+
+services:
+  app:
+    <<: *php
+    environment:
+      RUN_MIGRATIONS: "true"
+
+  # Notificaciones a profesionales (NotifyMatchingProfessionals) y demás trabajos en cola.
+  queue:
+    <<: *php
+    command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=10", "--max-time=3600", "--sleep=3"]
+    environment:
+      RUN_MIGRATIONS: "false"
+
+  # requests:expire (15 min), premium:expire, promotions:expire (hora), wallets:verify (03:00).
+  scheduler:
+    <<: *php
+    command: ["php", "artisan", "schedule:work"]
+    environment:
+      RUN_MIGRATIONS: "false"
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: web
+    image: metaline-web:latest
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - storage_public:/var/www/html/storage/app/public:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      TZ: America/La_Paz
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    # Sin puertos publicados: solo accesible desde la red interna de Docker.
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+
+  # Respaldo diario: base de datos + archivos privados y públicos, con retención.
+  backup:
+    image: mysql:8.4
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_HOST: mysql
+      DB_DATABASE: ${DB_DATABASE}
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_ROOT_PASSWORD}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      BACKUP_HOUR: ${BACKUP_HOUR:-3}
+      TZ: America/La_Paz
+    entrypoint: ["/bin/bash", "/backup.sh"]
+    volumes:
+      - ./docker/backup/backup.sh:/backup.sh:ro
+      - ./backups:/backups
+      - storage_public:/data/storage_public:ro
+      - storage_private:/data/storage_private:ro
+
+volumes:
+  mysql_data:
+  redis_data:
+  storage_public:
+  storage_private:
+  storage_logs:
+  caddy_data:
+  caddy_config:

@@ -48,10 +48,11 @@
 3. Administración busca en la cuenta un pago por el monto exacto con ese código en el concepto y **aprueba**: en una transacción se bloquea el pago, se acredita con la clave `recharge:{id}`, la recarga pasa a `approved` y se audita. Aprobar dos veces no acredita dos veces. O **rechaza** con motivo: no se acredita nada.
 
 **Pagos duplicados:**
-- El número de transacción normalizado (sin espacios ni guiones, en mayúsculas) es único por método. Al rechazar o cancelar se libera, para que pueda reenviarse correctamente.
-- Máximo `recharge_max_pending` (3) recargas en revisión por profesional, y 10 solicitudes por hora.
+- La referencia la genera el servidor y es única (`(method, reference_key)` único); el navegador no puede imponer referencia ni método.
+- Un "Ya pagué" no acredita nada: los créditos solo entran cuando administración aprueba, una única vez.
+- Máximo `recharge_max_pending` (3) recargas en revisión por profesional, y 10 solicitudes por hora, para evitar avisos falsos en masa.
 
-**Comprobantes:** solo los ven el dueño y administración (`/pagos/{id}/comprobante`).
+**Comprobantes:** los pagos antiguos con archivo solo los ven el dueño y administración (`/pagos/{id}/comprobante`); los pagos por QR con "Ya pagué" no tienen archivo y esa ruta responde 404.
 
 **Diseño:** la tabla `payments` es genérica (relación polimórfica `payable`) y la reutilizará la compra de Premium (F9). Así se evita duplicar `recharge_payments`.
 

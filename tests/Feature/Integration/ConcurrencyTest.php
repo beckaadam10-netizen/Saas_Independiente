@@ -27,6 +27,17 @@ class ConcurrencyTest extends TestCase
 {
     use DatabaseTruncation;
 
+    /**
+     * El truncado limpia ANTES de cada prueba; aquí también se limpia DESPUÉS,
+     * para no dejar datos confirmados que afecten a las pruebas siguientes
+     * (que usan transacciones sobre la misma base).
+     */
+    protected function tearDown(): void
+    {
+        $this->truncateTablesForAllConnections();
+        parent::tearDown();
+    }
+
     private function env(): array
     {
         return ['APP_ENV' => 'testing', 'DB_CONNECTION' => 'mysql', 'DB_DATABASE' => config('database.connections.mysql.database'), 'CACHE_STORE' => 'array', 'QUEUE_CONNECTION' => 'sync'];

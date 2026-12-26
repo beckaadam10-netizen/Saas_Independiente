@@ -180,6 +180,7 @@ class AdminPanelTest extends TestCase
     public function test_cv_highlight_promotion_shows_a_badge(): void
     {
         app(WalletService::class)->credit($this->pro->user, 10, T::Recharge, 'Recarga', 'cv-credit');
+        \App\Models\Promotion::where('code', 'promo_cv')->update(['is_active' => true]); // nace desactivada
         $this->actingAs($this->pro->user)->post('/profesional/promociones/'.\App\Models\Promotion::where('code', 'promo_cv')->value('id'))->assertSessionHasNoErrors();
 
         $this->get("/profesionales/{$this->pro->id}")->assertInertia(fn ($p) => $p->where('profile.cv_highlighted', true));

@@ -128,11 +128,29 @@ class PromotionRankingTest extends TestCase
         $p = $this->pro();
         $this->makePremium($p);
         $this->fund($p, 20);
+        $this->promo('promo_cv')->update(['is_active' => true]); // nace desactivada; administración puede reactivarla
 
         $this->actingAs($p->user)->post('/profesional/promociones/'.$this->promo('promo_cv')->id)->assertSessionHasNoErrors();
 
         $this->assertSame(10, PromotionCampaign::sole()->credits_charged);
         $this->assertSame(10, $this->balance($p));
+    }
+
+    public function test_cv_highlight_starts_inactive_hidden_and_not_purchasable(): void
+    {
+        $cv = $this->promo('promo_cv');
+        $this->assertFalse($cv->is_active);
+        $p = $this->pro();
+        $this->fund($p, 20);
+
+        $this->actingAs($p->user)->post("/profesional/promociones/{$cv->id}");
+        $this->assertSame(0, PromotionCampaign::count());
+        $this->assertSame(20, $this->balance($p));
+
+        $this->actingAs($p->user)->get('/profesional/promociones')->assertInertia(fn ($pg) => $pg->has('promotions', 5));
+        $this->actingAs($p->user)->get('/profesional/billetera')->assertInertia(
+            fn ($pg) => $pg->where('tariffs', fn ($t) => collect($t)->pluck('code')->doesntContain('promo_cv') && collect($t)->pluck('code')->contains('promo_specialty'))
+        );
     }
 
     public function test_buying_again_extends_from_the_current_end(): void

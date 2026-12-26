@@ -26,8 +26,8 @@ class PricingSeeder extends Seeder
             $plan->benefits()->firstOrCreate(['code' => $code], ['label' => $label, 'type' => $type, 'value' => $value]);
         }
 
-        foreach (\App\Models\Promotion::INITIAL as [$code, $name, $type, $hours]) {
-            \App\Models\Promotion::firstOrCreate(['code' => $code], ['name' => $name, 'type' => $type, 'duration_hours' => $hours]);
+        foreach (\App\Models\Promotion::INITIAL as [$code, $name, $type, $hours, $active]) {
+            \App\Models\Promotion::firstOrCreate(['code' => $code], ['name' => $name, 'type' => $type, 'duration_hours' => $hours, 'is_active' => $active]);
         }
 
         PlatformSetting::firstOrCreate(['key' => 'credit_value_bs'], ['value' => '2.00', 'type' => 'decimal', 'description' => 'Valor comercial de 1 crédito en Bs']);

@@ -94,3 +94,4 @@ Todo se calcula desde los registros, sin cifras cargadas a mano.
 - El **título profesional** se elige entre las categorías principales del catálogo, no se escribe. Al guardar, el título es el nombre de las categorías y se asignan **todas** sus especialidades activas, que es lo que usa el emparejamiento con solicitudes.
 - El tope se cuenta por categoría: `specialties_max_free` (5) en la cuenta gratuita y el beneficio `specialties_max` (15) en Premium.
 - Al completarse un trabajo, cliente y profesional reciben una notificación para calificarse: de 1 a 5 estrellas, con comentario opcional, una vez cada uno.
+- **Destacar CV profesional** está desactivada (2026-12-26), porque el perfil ya no tiene sección de CV. No aparece en Promociones ni en las tarifas de la Billetera y no se puede comprar. En instalaciones nuevas se crea desactivada. Administración puede reactivarla desde Parámetros; las campañas que ya estaban corriendo terminan en su fecha.

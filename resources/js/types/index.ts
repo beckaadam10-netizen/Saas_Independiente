@@ -15,6 +15,8 @@ export interface NavItem {
     icon?: LucideIcon;
     isActive?: boolean;
     badge?: number | string;
+    /** Otras rutas que pertenecen a esta opción del menú (ej. Recargas dentro de Billetera). */
+    also?: string[];
 }
 
 export interface NavSection {

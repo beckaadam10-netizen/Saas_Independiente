@@ -20,10 +20,11 @@ const tones: Record<NavSection['tone'], string> = {
 // Se resalta solo el enlace MÁS específico que coincide (ej. /cliente/cerca, no también /cliente).
 const activeHref = computed(() => {
     const path = page.url.split('?')[0];
+    const matches = (p: string) => path === p || path.startsWith(p + '/');
     return props.sections
-        .flatMap((s) => s.items.map((i) => i.href))
-        .filter((href) => path === href || path.startsWith(href + '/'))
-        .sort((a, b) => b.length - a.length)[0];
+        .flatMap((s) => s.items)
+        .flatMap((i) => [i.href, ...(i.also ?? [])].filter(matches).map((p) => ({ href: i.href, len: p.length })))
+        .sort((a, b) => b.len - a.len)[0]?.href;
 });
 </script>
 

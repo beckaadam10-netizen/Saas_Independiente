@@ -56,7 +56,7 @@ class ReportTest extends TestCase
     private function approvedRecharge(string $ref, string $packagePrice): void
     {
         $package = \App\Models\CreditPackage::where('price_bs', $packagePrice)->sole();
-        $this->actingAs($this->pro)->post('/profesional/recargas', ['package_id' => $package->id, 'method' => 'qr', 'reference' => $ref, 'proof' => UploadedFile::fake()->image('c.jpg', 400, 600)]);
+        $this->actingAs($this->pro)->post('/profesional/recargas', ['package_id' => $package->id]);
         $this->actingAs($this->admin)->post('/admin/pagos/'.Payment::latest('id')->first()->id.'/aprobar');
     }
 
@@ -66,9 +66,9 @@ class ReportTest extends TestCase
         $this->approvedRecharge('REC-0002', '100.00');  // 50 créditos, Bs 100
         // Un pago pendiente y uno rechazado NO son ingresos.
         $package = \App\Models\CreditPackage::where('price_bs', '20.00')->sole();
-        $this->actingAs($this->pro)->post('/profesional/recargas', ['package_id' => $package->id, 'method' => 'qr', 'reference' => 'REC-0003', 'proof' => UploadedFile::fake()->image('c.jpg', 400, 600)]);
-        $this->actingAs($this->pro)->post('/profesional/premium', ['method' => 'bank_transfer', 'reference' => 'PREM-0001', 'proof' => UploadedFile::fake()->image('p.jpg', 400, 600)]);
-        $this->actingAs($this->admin)->post('/admin/pagos/'.Payment::where('reference', 'PREM-0001')->value('id').'/aprobar');
+        $this->actingAs($this->pro)->post('/profesional/recargas', ['package_id' => $package->id]);
+        $this->actingAs($this->pro)->post('/profesional/premium');
+        $this->actingAs($this->admin)->post('/admin/pagos/'.Payment::latest('id')->value('id').'/aprobar');
 
         $wallets = app(WalletService::class);
         $wallets->debit($this->pro, 5, T::HiringCharge, 'Contratación', 'h1');

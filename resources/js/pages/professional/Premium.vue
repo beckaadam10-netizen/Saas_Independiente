@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import InputError from '@/components/InputError.vue';
+import PayWithQrDialog from '@/components/PayWithQrDialog.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { formatBs, formatDate } from '@/lib/format';
 import { Head, useForm } from '@inertiajs/vue3';
-import { Check, Crown } from 'lucide-vue-next';
+import { Check, Crown, QrCode } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 interface Benefit { label: string; type: string; value: string | null }
 interface Sub { id: number; status: string; status_label: string; price_bs: string; starts_at: string | null; ends_at: string | null; rejection_reason: string | null; payment_id: number | null }
@@ -18,11 +18,13 @@ const props = defineProps<{
     hasPending: boolean;
     instructions: string;
     qrUrl: string | null;
-    methods: Record<string, string>;
+    payerCode: string;
 }>();
 
-const form = useForm<{ method: string; reference: string; proof: File | null }>({ method: 'bank_transfer', reference: '', proof: null });
-const submit = () => form.post(route('professional.premium.store'), { preserveScroll: true, forceFormData: true, onSuccess: () => form.reset() });
+const form = useForm<{ plan?: string }>({});
+const paying = ref(false);
+// "Ya pagué": registra la compra pendiente; administración la verifica.
+const paid = () => form.post(route('professional.premium.store'), { preserveScroll: true, onSuccess: () => (paying.value = false) });
 const benefitText = (b: Benefit) => (b.type === 'int' && b.value ? `${b.label}: hasta ${b.value}` : b.label);
 const tone = (s: string) => ({ pending: 'awaiting_professional_confirmation', active: 'completed', suspended: 'cancelled', expired: 'expired', cancelled: 'cancelled' })[s] ?? s;
 void props;
@@ -52,34 +54,27 @@ void props;
             </section>
             <p v-else class="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">El plan Premium no está disponible por ahora.</p>
 
-            <form v-if="plan?.is_active && !hasPending" class="space-y-3 rounded-xl border p-4" @submit.prevent="submit">
+            <section v-if="plan?.is_active && !hasPending" class="space-y-3 rounded-xl border p-4">
                 <h2 class="font-semibold">{{ current ? 'Renovar' : 'Comprar' }} por {{ formatBs(plan.price_bs) }}</h2>
                 <p v-if="current" class="text-xs text-muted-foreground">El nuevo año empieza cuando termine el actual: no pierdes días.</p>
-                <div class="flex flex-col gap-4 sm:flex-row">
-                    <img v-if="qrUrl" :src="qrUrl" alt="QR de pago" class="h-40 w-40 rounded-lg border object-contain" />
-                    <p class="whitespace-pre-line text-sm">{{ instructions }}</p>
-                </div>
-                <div class="grid gap-3 sm:grid-cols-2">
-                    <div class="grid gap-2">
-                        <Label for="method">Método</Label>
-                        <select id="method" v-model="form.method" class="h-10 rounded-md border border-input bg-background px-3 text-sm">
-                            <option v-for="(label, value) in methods" :key="value" :value="value">{{ label }}</option>
-                        </select>
-                    </div>
-                    <div class="grid gap-2">
-                        <Label for="reference">Número de transacción</Label>
-                        <Input id="reference" v-model="form.reference" maxlength="80" required />
-                        <InputError :message="form.errors.reference || form.errors.plan" />
-                    </div>
-                </div>
-                <div class="grid gap-2">
-                    <Label for="proof">Comprobante (foto o PDF)</Label>
-                    <input id="proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required class="text-sm" @change="form.proof = ($event.target as HTMLInputElement).files?.[0] ?? null" />
-                    <InputError :message="form.errors.proof" />
-                </div>
-                <Button :disabled="form.processing || !form.proof">Enviar comprobante</Button>
-            </form>
-            <p v-else-if="hasPending" class="rounded-xl border p-4 text-sm">Tu pago está en revisión. Activaremos el plan cuando se verifique.</p>
+                <InputError :message="form.errors.plan" />
+                <PayWithQrDialog
+                    v-model:open="paying"
+                    :title="`${current ? 'Renovar' : 'Comprar'} ${plan.name}`"
+                    :amount-bs="plan.price_bs"
+                    :qr-url="qrUrl"
+                    :instructions="instructions"
+                    :payer-code="payerCode"
+                    :processing="form.processing"
+                    :error="form.errors.plan"
+                    @paid="paid"
+                >
+                    <template #trigger>
+                        <Button size="lg" class="bg-amber-500 text-white hover:bg-amber-600"><QrCode class="size-4" /> Pagar {{ formatBs(plan.price_bs) }}</Button>
+                    </template>
+                </PayWithQrDialog>
+            </section>
+            <p v-else-if="hasPending" class="rounded-xl border p-4 text-sm">Administración está verificando tu pago. Activaremos el plan cuando se confirme.</p>
 
             <section v-if="subscriptions.length" class="space-y-2">
                 <h2 class="font-semibold">Historial</h2>

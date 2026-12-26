@@ -17,7 +17,7 @@ Un plan está **vigente** si su estado es `active` y la fecha actual cae entre `
 
 ## Compra y renovación
 
-- Se usa el mismo pago con comprobante que las recargas (tabla `payments`). Al aprobarse el pago, `starts_at` es ahora y `ends_at` es `starts_at + duration_days`.
+- Se usa el mismo pago por QR que las recargas (tabla `payments`): **Pagar** muestra el QR y el código de pago, y **Ya pagué** deja la compra en revisión. Al aprobarse el pago, `starts_at` es ahora y `ends_at` es `starts_at + duration_days`.
 - **Renovar estando activo:** el nuevo período empieza al terminar el último, así no se pierden días.
 - Solo puede haber una compra en revisión a la vez.
 - Cada compra guarda una copia del precio y la duración: cambiar el plan no afecta compras ya hechas.

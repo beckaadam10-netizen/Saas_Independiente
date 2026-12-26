@@ -64,7 +64,7 @@ class PremiumService
         $this->current = [];
     }
 
-    public function purchase(User $user, string $method, string $reference, UploadedFile $proof): PremiumSubscription
+    public function purchase(User $user): PremiumSubscription
     {
         abort_unless($user->isProfessional(), 404);
         $plan = PremiumPlan::annual();
@@ -75,7 +75,7 @@ class PremiumService
             throw ValidationException::withMessages(['plan' => 'Ya tienes una compra de Premium en revisión.']);
         }
 
-        return $this->payments->withPayment($user, $method, $reference, $proof, (string) $plan->price_bs, fn () => PremiumSubscription::forceCreate([
+        return $this->payments->withPayment($user, (string) $plan->price_bs, fn () => PremiumSubscription::forceCreate([
             'user_id' => $user->id,
             'premium_plan_id' => $plan->id,
             'price_bs' => $plan->price_bs,

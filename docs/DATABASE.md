@@ -26,7 +26,7 @@ MySQL 8 en producción (MariaDB 10.4 en desarrollo local), `utf8mb4`. Llaves for
 | `pricing_rules` | Tarifas en créditos con vigencia | Versionadas por `code` (`valid_from`/`valid_to`) |
 | `credit_refunds` | Devoluciones | Única por cobro (`charge_transaction_id`) y por movimiento de devolución |
 | `credit_packages` | Paquetes de recarga configurables | Precio `DECIMAL`; los cambios no afectan recargas existentes |
-| `payments` | Pagos con comprobante (polimórfico: recargas, Premium) | Único por objeto pagado; `(method, reference_key)` único contra pagos duplicados |
+| `payments` | Pagos por QR avisados con "Ya pagué" (polimórfico: recargas, Premium); `proof_path` opcional | Único por objeto pagado; `(method, reference_key)` único contra pagos duplicados |
 | `recharges` | Recarga solicitada (copia de paquete, estado) | `wallet_transaction_id` único: se acredita una sola vez |
 | `premium_plans` | Plan `ANNUAL_PREMIUM` (precio, duración, a la venta) | `code` único |
 | `premium_benefits` | Beneficios configurables (int, bool, json) | Único por (plan, código) |

@@ -36,6 +36,8 @@ class PaymentAdminController extends Controller
                 'amount_bs' => (string) $p->amount_bs,
                 'method' => Payment::METHODS[$p->method] ?? $p->method,
                 'reference' => $p->reference,
+                'payer_code' => Payment::payerCode($p->user),
+                'has_proof' => $p->proof_path !== null,
                 'status' => $p->status,
                 'rejection_reason' => $p->rejection_reason,
                 'reviewer' => $p->reviewer?->name,

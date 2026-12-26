@@ -47,11 +47,10 @@ class PremiumTest extends TestCase
         return $user;
     }
 
-    private function buy(string $reference = 'PREM-0001')
+    /** "Ya pagué" del plan: sin comprobante ni número de transacción. */
+    private function buy()
     {
-        return $this->actingAs($this->pro)->post('/profesional/premium', [
-            'method' => 'bank_transfer', 'reference' => $reference, 'proof' => UploadedFile::fake()->create('deposito.pdf', 200, 'application/pdf'),
-        ]);
+        return $this->actingAs($this->pro)->post('/profesional/premium');
     }
 
     private function approveLatest(): void
@@ -120,12 +119,12 @@ class PremiumTest extends TestCase
 
     public function test_manual_renewal_stacks_after_the_current_year(): void
     {
-        $this->buy('PREM-A');
+        $this->buy();
         $this->approveLatest();
         $first = PremiumSubscription::sole();
 
         $this->travel(100)->days();
-        $this->buy('PREM-B')->assertSessionHasNoErrors();
+        $this->buy()->assertSessionHasNoErrors();
         $this->approveLatest();
 
         $second = PremiumSubscription::latest('id')->first();
@@ -140,13 +139,13 @@ class PremiumTest extends TestCase
 
     public function test_only_one_pending_purchase_and_rejection_cancels(): void
     {
-        $this->buy('PREM-1')->assertSessionHasNoErrors();
-        $this->buy('PREM-2')->assertSessionHasErrors('plan');
+        $this->buy()->assertSessionHasNoErrors();
+        $this->buy()->assertSessionHasErrors('plan');
 
         $this->actingAs($this->admin)->post('/admin/pagos/'.Payment::sole()->id.'/rechazar', ['reason' => 'Monto incompleto'])->assertSessionHasNoErrors();
         $this->assertSame('cancelled', PremiumSubscription::sole()->status);
         $this->assertFalse($this->premium()->isPremium($this->pro));
-        $this->buy('PREM-2')->assertSessionHasNoErrors();
+        $this->buy()->assertSessionHasNoErrors();
     }
 
     public function test_plan_price_change_does_not_affect_existing_purchase_and_is_audited(): void

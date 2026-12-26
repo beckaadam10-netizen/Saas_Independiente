@@ -26,6 +26,12 @@ class Payment extends Model
         return ['amount_bs' => 'decimal:2', 'reviewed_at' => 'datetime'];
     }
 
+    /** Código fijo del profesional para escribir en el concepto del pago por QR. */
+    public static function payerCode(User $user): string
+    {
+        return 'MTL-'.str_pad((string) $user->id, 4, '0', STR_PAD_LEFT);
+    }
+
     public static function normalizeReference(string $reference): string
     {
         return mb_strtoupper(preg_replace('/[\s\-_.\/]+/', '', $reference));

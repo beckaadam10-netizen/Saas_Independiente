@@ -15,6 +15,8 @@ class PaymentProofController extends Controller
         $user = $request->user();
         abort_unless($user->isAdmin() || $payment->user_id === $user->id, 404);
 
+        abort_if($payment->proof_path === null, 404); // pagos por QR con "Ya pagué" no tienen archivo
+
         return Storage::disk('local')->response($payment->proof_path);
     }
 }

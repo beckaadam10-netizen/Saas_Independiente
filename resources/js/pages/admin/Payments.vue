@@ -9,7 +9,7 @@ import { reactive } from 'vue';
 
 interface PaymentRow {
     id: number; user: { id: number; name: string; email: string }; description: string | null; amount_bs: string; method: string;
-    reference: string; status: string; rejection_reason: string | null; reviewer: string | null; created_at: string;
+    reference: string; payer_code: string; has_proof: boolean; status: string; rejection_reason: string | null; reviewer: string | null; created_at: string;
 }
 interface Pkg { id: number; name: string; price_bs: string; credits: number; is_active: boolean; sort_order: number }
 const props = defineProps<{ status: string; payments: { data: PaymentRow[] }; packages: Pkg[]; instructions: string; qrUrl: string | null }>();
@@ -18,7 +18,7 @@ const keep = { preserveScroll: true };
 const tabs = { pending: 'Pendientes', approved: 'Aprobados', rejected: 'Rechazados', cancelled: 'Cancelados' };
 
 function approve(p: PaymentRow) {
-    if (confirm(`¿Confirmas que recibiste ${formatBs(p.amount_bs)} con la referencia ${p.reference}?`)) router.post(route('admin.payments.approve', p.id), {}, keep);
+    if (confirm(`¿Confirmas que recibiste ${formatBs(p.amount_bs)} con el código ${p.payer_code} en el concepto?`)) router.post(route('admin.payments.approve', p.id), {}, keep);
 }
 function reject(p: PaymentRow) {
     const reason = prompt('Motivo del rechazo (lo verá el profesional)');
@@ -48,12 +48,15 @@ const saveInstructions = () => instr.post(route('admin.payment_instructions'), {
                     <li v-for="p in payments.data" :key="p.id" class="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
                         <span class="min-w-0 flex-1">
                             <span class="block font-medium">{{ p.user.name }} · {{ p.description }}</span>
-                            <span class="text-xs text-muted-foreground">{{ formatDate(p.created_at) }} · {{ p.method }} · Ref. <strong>{{ p.reference }}</strong> · {{ p.user.email }}</span>
+                            <span class="text-xs text-muted-foreground">
+                                Avisó el pago: {{ formatDate(p.created_at) }} · Código
+                                <strong class="rounded bg-primary/10 px-1 font-mono text-primary">{{ p.payer_code }}</strong> · Ref. {{ p.reference }} · {{ p.user.email }}
+                            </span>
                             <span v-if="p.rejection_reason" class="block text-xs">Motivo: {{ p.rejection_reason }}</span>
                             <span v-if="p.reviewer" class="block text-xs text-muted-foreground">Revisó: {{ p.reviewer }}</span>
                         </span>
                         <span class="font-semibold">{{ formatBs(p.amount_bs) }}</span>
-                        <a :href="route('payments.proof', p.id)" target="_blank" rel="noopener" class="underline">Ver comprobante</a>
+                        <a v-if="p.has_proof" :href="route('payments.proof', p.id)" target="_blank" rel="noopener" class="underline">Ver comprobante</a>
                         <template v-if="p.status === 'pending'">
                             <Button size="sm" @click="approve(p)">Aprobar</Button>
                             <Button size="sm" variant="outline" @click="reject(p)">Rechazar</Button>
@@ -61,7 +64,7 @@ const saveInstructions = () => instr.post(route('admin.payment_instructions'), {
                     </li>
                     <li v-if="!payments.data.length" class="px-4 py-6 text-center text-sm text-muted-foreground">No hay pagos en este estado.</li>
                 </ul>
-                <p class="text-xs text-muted-foreground">Aprueba solo después de verificar el depósito en el banco. Aprobar acredita los créditos una única vez.</p>
+                <p class="text-xs text-muted-foreground">Aprueba solo después de ver en la cuenta un pago por el monto exacto con el código del profesional en el concepto. Aprobar acredita los créditos una única vez; si no encuentras el pago, recházalo con el motivo.</p>
             </section>
 
             <section class="space-y-3">

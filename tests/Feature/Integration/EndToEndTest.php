@@ -51,7 +51,7 @@ class EndToEndTest extends TestCase
 
         // 3. Recarga con comprobante y aprobación.
         $package = CreditPackage::where('price_bs', '20.00')->sole();
-        $this->actingAs($pro)->post('/profesional/recargas', ['package_id' => $package->id, 'method' => 'qr', 'reference' => 'TX-9001', 'proof' => UploadedFile::fake()->image('c.jpg', 500, 800)])->assertSessionHasNoErrors();
+        $this->actingAs($pro)->post('/profesional/recargas', ['package_id' => $package->id])->assertSessionHasNoErrors();
         $this->actingAs($admin)->post('/admin/pagos/'.Payment::sole()->id.'/aprobar')->assertSessionHasNoErrors();
         $this->assertSame(10, Wallet::where('user_id', $pro->id)->value('balance'));
 

@@ -27,7 +27,7 @@ class RechargeController extends Controller
             'packages' => CreditPackage::where('is_active', true)->orderBy('sort_order')->orderBy('price_bs')->get(['id', 'name', 'price_bs', 'credits']),
             'instructions' => PlatformSetting::get('payment_instructions'),
             'qrUrl' => $qr ? Storage::disk('public')->url($qr) : null,
-            'methods' => Payment::METHODS,
+            'payerCode' => Payment::payerCode($request->user()),
             'recharges' => Recharge::where('user_id', $request->user()->id)->with('payment')->latest()->limit(30)->get()->map(fn (Recharge $r) => [
                 'id' => $r->id,
                 'package_name' => $r->package_name,
@@ -47,14 +47,11 @@ class RechargeController extends Controller
     {
         $data = $request->validate([
             'package_id' => ['required', 'integer', Rule::exists('credit_packages', 'id')->where('is_active', true)],
-            'method' => ['required', Rule::in(array_keys(Payment::METHODS))],
-            'reference' => ['required', 'string', 'min:4', 'max:80'],
-            'proof' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-        ], [], ['package_id' => 'paquete', 'method' => 'método de pago', 'reference' => 'número de transacción', 'proof' => 'comprobante']);
+        ], [], ['package_id' => 'paquete']);
 
-        $this->payments->requestRecharge($request->user(), CreditPackage::findOrFail($data['package_id']), $data['method'], $data['reference'], $request->file('proof'));
+        $this->payments->requestRecharge($request->user(), CreditPackage::findOrFail($data['package_id']));
 
-        return back()->with('success', 'Recibimos tu comprobante. Acreditaremos los créditos cuando se verifique el pago.');
+        return back()->with('success', 'Gracias. Acreditaremos los créditos cuando administración verifique tu pago.');
     }
 
     public function cancel(Request $request, int $id): RedirectResponse

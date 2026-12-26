@@ -47,12 +47,10 @@ class RechargeTest extends TestCase
         return $user;
     }
 
-    private function submit(string $reference = 'TRX-123456', ?User $as = null, ?CreditPackage $package = null)
+    /** "Ya pagué" del paquete elegido: sin comprobante ni número de transacción. */
+    private function submit(?User $as = null, ?CreditPackage $package = null)
     {
-        return $this->actingAs($as ?? $this->pro)->post('/profesional/recargas', [
-            'package_id' => ($package ?? $this->package)->id, 'method' => 'qr', 'reference' => $reference,
-            'proof' => UploadedFile::fake()->image('comprobante.jpg', 600, 900),
-        ]);
+        return $this->actingAs($as ?? $this->pro)->post('/profesional/recargas', ['package_id' => ($package ?? $this->package)->id]);
     }
 
     private function balance(): int
@@ -76,7 +74,9 @@ class RechargeTest extends TestCase
 
         $this->assertSame('pending', $recharge->status);
         $this->assertSame(0, $this->balance());
-        Storage::disk('local')->assertExists($payment->proof_path);
+        $this->assertNull($payment->proof_path);
+        $this->assertSame('qr', $payment->method);
+        $this->assertStringStartsWith(Payment::payerCode($this->pro).'-', $payment->reference);
 
         $this->actingAs($this->admin)->post("/admin/pagos/{$payment->id}/aprobar")->assertSessionHasNoErrors();
         $this->actingAs($this->admin)->post("/admin/pagos/{$payment->id}/aprobar")->assertSessionHasNoErrors(); // doble aprobación
@@ -89,26 +89,32 @@ class RechargeTest extends TestCase
         $this->assertSame([], app(WalletService::class)->findInconsistencies());
     }
 
-    public function test_the_same_transaction_number_cannot_be_used_twice(): void
+    public function test_each_payment_gets_a_unique_server_generated_reference(): void
     {
-        $this->submit('TRX-123456')->assertSessionHasNoErrors();
-        $this->submit('trx 123456')->assertSessionHasErrors('reference'); // misma referencia normalizada
-        $this->submit('TRX-123456', $this->makeUser(UserRole::Professional))->assertSessionHasErrors('reference');
+        $this->submit()->assertSessionHasNoErrors();
+        $this->submit()->assertSessionHasNoErrors();
+        $other = $this->makeUser(UserRole::Professional);
+        $this->submit($other)->assertSessionHasNoErrors();
 
-        $this->assertSame(1, Payment::count());
+        $refs = Payment::pluck('reference');
+        $this->assertCount(3, $refs->unique());
+        $this->assertSame(2, Payment::where('reference', 'like', Payment::payerCode($this->pro).'-%')->count());
+        // El navegador no puede imponer la referencia ni el método.
+        $this->actingAs($this->pro)->post('/profesional/recargas', ['package_id' => $this->package->id, 'reference' => 'X', 'method' => 'bank_transfer']);
+        $this->assertSame(0, Payment::where('reference', 'X')->orWhere('method', 'bank_transfer')->count());
     }
 
     public function test_rejection_credits_nothing_and_frees_the_reference(): void
     {
-        $this->submit('ABC999');
+        $this->submit();
         $payment = Payment::sole();
 
-        $this->actingAs($this->admin)->post("/admin/pagos/{$payment->id}/rechazar", ['reason' => 'Comprobante ilegible'])->assertSessionHasNoErrors();
+        $this->actingAs($this->admin)->post("/admin/pagos/{$payment->id}/rechazar", ['reason' => 'No encontramos el pago'])->assertSessionHasNoErrors();
         $this->actingAs($this->admin)->post("/admin/pagos/{$payment->id}/aprobar")->assertSessionHasErrors('payment');
 
         $this->assertSame(0, $this->balance());
         $this->assertSame('rejected', Recharge::sole()->status);
-        $this->submit('ABC999')->assertSessionHasNoErrors(); // puede reenviarlo bien
+        $this->submit()->assertSessionHasNoErrors(); // puede volver a intentarlo
     }
 
     public function test_package_changes_do_not_alter_requested_recharges(): void
@@ -125,14 +131,14 @@ class RechargeTest extends TestCase
 
     public function test_limits_on_pending_recharges_and_inactive_packages(): void
     {
-        foreach (['R1111', 'R2222', 'R3333'] as $ref) {
-            $this->submit($ref)->assertSessionHasNoErrors();
+        foreach (range(1, 3) as $_) {
+            $this->submit()->assertSessionHasNoErrors();
         }
-        $this->submit('R4444')->assertSessionHasErrors('package_id');
+        $this->submit()->assertSessionHasErrors('package_id'); // máximo de recargas en revisión
 
         $inactive = CreditPackage::where('price_bs', '20.00')->sole();
         $inactive->update(['is_active' => false]);
-        $this->submit('R5555', $this->makeUser(UserRole::Professional), $inactive)->assertSessionHasErrors('package_id');
+        $this->submit($this->makeUser(UserRole::Professional), $inactive)->assertSessionHasErrors('package_id');
     }
 
     public function test_owner_cancels_pending_recharge(): void
@@ -147,14 +153,14 @@ class RechargeTest extends TestCase
         $this->assertSame('cancelled', Payment::sole()->status);
     }
 
-    public function test_proof_is_private_and_only_admins_review(): void
+    public function test_qr_payments_have_no_proof_file_and_only_admins_review(): void
     {
         $this->submit();
         $payment = Payment::sole();
 
-        $this->actingAs($this->pro)->get("/pagos/{$payment->id}/comprobante")->assertOk();
-        $this->actingAs($this->admin)->get("/pagos/{$payment->id}/comprobante")->assertOk();
-        $this->actingAs($this->makeUser(UserRole::Professional))->get("/pagos/{$payment->id}/comprobante")->assertNotFound();
+        $this->actingAs($this->pro)->get("/pagos/{$payment->id}/comprobante")->assertNotFound();
+        $this->actingAs($this->admin)->get('/admin/pagos')->assertInertia(fn ($p) => $p->where('payments.data.0.payer_code', Payment::payerCode($this->pro))->where('payments.data.0.has_proof', false));
+        $this->actingAs($this->pro)->get('/profesional/recargas')->assertInertia(fn ($p) => $p->where('payerCode', Payment::payerCode($this->pro)));
 
         $this->actingAs($this->pro)->post("/admin/pagos/{$payment->id}/aprobar")->assertForbidden();
         $this->assertSame(0, $this->balance());

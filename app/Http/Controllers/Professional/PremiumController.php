@@ -11,7 +11,6 @@ use App\Services\PremiumService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -40,20 +39,14 @@ class PremiumController extends Controller
             'hasPending' => PremiumSubscription::where('user_id', $user->id)->where('status', 'pending')->exists(),
             'instructions' => PlatformSetting::get('payment_instructions'),
             'qrUrl' => $qr ? Storage::disk('public')->url($qr) : null,
-            'methods' => Payment::METHODS,
+            'payerCode' => Payment::payerCode($user),
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'method' => ['required', Rule::in(array_keys(Payment::METHODS))],
-            'reference' => ['required', 'string', 'min:4', 'max:80'],
-            'proof' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-        ], [], ['method' => 'método de pago', 'reference' => 'número de transacción', 'proof' => 'comprobante']);
+        $this->premium->purchase($request->user());
 
-        $this->premium->purchase($request->user(), $data['method'], $data['reference'], $request->file('proof'));
-
-        return back()->with('success', 'Recibimos tu comprobante. Activaremos tu plan Premium cuando se verifique el pago.');
+        return back()->with('success', 'Gracias. Activaremos tu plan Premium cuando administración verifique tu pago.');
     }
 }

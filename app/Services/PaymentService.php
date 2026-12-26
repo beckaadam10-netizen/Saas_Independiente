@@ -10,9 +10,8 @@ use App\Models\Recharge;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -23,8 +22,8 @@ class PaymentService
 {
     public function __construct(private AuditLogger $audit) {}
 
-    /** El profesional solicita una recarga con su comprobante. */
-    public function requestRecharge(User $user, CreditPackage $package, string $method, string $reference, UploadedFile $proof): Recharge
+    /** El profesional avisa que pagó el paquete por QR ("Ya pagué"); administración verifica. */
+    public function requestRecharge(User $user, CreditPackage $package): Recharge
     {
         abort_unless($user->isProfessional() && $package->is_active, 404);
 
@@ -32,7 +31,7 @@ class PaymentService
             throw ValidationException::withMessages(['package_id' => 'Tienes recargas en revisión. Espera a que se aprueben antes de solicitar otra.']);
         }
 
-        return $this->withPayment($user, $method, $reference, $proof, (string) $package->price_bs, function () use ($user, $package) {
+        return $this->withPayment($user, (string) $package->price_bs, function () use ($user, $package) {
             return Recharge::forceCreate([
                 'user_id' => $user->id,
                 'credit_package_id' => $package->id,
@@ -45,45 +44,40 @@ class PaymentService
     }
 
     /**
-     * Crea el objeto comprado y su pago pendiente en una transacción. El
-     * número de transacción normalizado es único: el mismo pago no se usa dos veces.
+     * Crea el objeto comprado y su pago pendiente (QR, sin comprobante) en una
+     * transacción. La referencia la genera el servidor: el código de pago del
+     * profesional más un sufijo único, para que administración la ubique en la cuenta.
      *
      * @param  callable(): Model  $createPayable
      */
-    public function withPayment(User $user, string $method, string $reference, UploadedFile $proof, string $amountBs, callable $createPayable): Model
+    public function withPayment(User $user, string $amountBs, callable $createPayable): Model
     {
-        $key = Payment::normalizeReference($reference);
-        if (Payment::where('method', $method)->where('reference_key', $key)->exists()) {
-            throw ValidationException::withMessages(['reference' => 'Ese número de transacción ya fue registrado.']);
+        for ($attempt = 0; $attempt < 3; $attempt++) {
+            $reference = Payment::payerCode($user).'-'.Str::upper(Str::random(6));
+            try {
+                return DB::transaction(function () use ($user, $reference, $amountBs, $createPayable) {
+                    $payable = $createPayable();
+                    Payment::forceCreate([
+                        'user_id' => $user->id,
+                        'payable_type' => $payable->getMorphClass(),
+                        'payable_id' => $payable->getKey(),
+                        'amount_bs' => $amountBs,
+                        'method' => 'qr',
+                        'reference' => $reference,
+                        'reference_key' => Payment::normalizeReference($reference),
+                        'proof_path' => null,
+                        'status' => 'pending',
+                    ]);
+                    $this->audit->record('payment.submitted', $payable, null, ['amount_bs' => $amountBs, 'method' => 'qr', 'reference' => $reference]);
+
+                    return $payable;
+                });
+            } catch (UniqueConstraintViolationException) {
+                // Sufijo repetido (muy improbable): se reintenta con otro.
+            }
         }
 
-        $path = $proof->store("payments/{$user->id}", 'local');
-
-        try {
-            return DB::transaction(function () use ($user, $method, $reference, $key, $path, $amountBs, $createPayable) {
-                $payable = $createPayable();
-                Payment::forceCreate([
-                    'user_id' => $user->id,
-                    'payable_type' => $payable->getMorphClass(),
-                    'payable_id' => $payable->getKey(),
-                    'amount_bs' => $amountBs,
-                    'method' => $method,
-                    'reference' => trim($reference),
-                    'reference_key' => $key,
-                    'proof_path' => $path,
-                    'status' => 'pending',
-                ]);
-                $this->audit->record('payment.submitted', $payable, null, ['amount_bs' => $amountBs, 'method' => $method, 'reference' => trim($reference)]);
-
-                return $payable;
-            });
-        } catch (UniqueConstraintViolationException) {
-            Storage::disk('local')->delete($path);
-            throw ValidationException::withMessages(['reference' => 'Ese número de transacción ya fue registrado.']);
-        } catch (\Throwable $e) {
-            Storage::disk('local')->delete($path);
-            throw $e;
-        }
+        throw new \RuntimeException('No se pudo generar una referencia de pago única.');
     }
 
     /** Aprobación por administración. Idempotente: aprobar dos veces no entrega dos veces. */

@@ -58,7 +58,7 @@ function sectionsFor(role: string | undefined): NavSection[] {
                     { title: 'Contrataciones', href: '/profesional/contrataciones', icon: Handshake },
                 ] },
                 { label: 'Mi negocio', tone: 'emerald', items: [
-                    { title: 'Billetera', href: '/profesional/billetera', icon: Wallet },
+                    { title: 'Billetera', href: '/profesional/billetera', icon: Wallet, also: ['/profesional/recargas'] },
                     { title: 'Promociones', href: '/profesional/promociones', icon: Megaphone },
                     { title: 'Premium', href: '/profesional/premium', icon: Crown },
                     { title: 'Estadísticas', href: '/profesional/estadisticas', icon: ChartColumn },

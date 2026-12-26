@@ -7,6 +7,7 @@ use App\Models\ProfessionalProfile;
 use App\Models\Specialty;
 use App\Services\CatalogService;
 use App\Services\GeoService;
+use App\Services\RankingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -31,7 +32,7 @@ class NearbyController extends Controller
         return back()->with('success', 'Ubicación guardada.');
     }
 
-    public function index(Request $request, GeoService $geo, CatalogService $catalog): Response
+    public function index(Request $request, GeoService $geo, CatalogService $catalog, RankingService $ranking): Response
     {
         $user = $request->user();
         $categoryId = $request->integer('category_id') ?: null;
@@ -44,7 +45,7 @@ class NearbyController extends Controller
 
             $professionals = ($categoryId && ! $specialtyIds)
                 ? collect()
-                : $geo->professionalsCovering($user->location_lat, $user->location_lng, $specialtyIds);
+                : $ranking->rank($geo->professionalsCovering($user->location_lat, $user->location_lng, $specialtyIds), $specialtyIds);
         }
 
         return Inertia::render('client/Nearby', [
@@ -60,6 +61,8 @@ class NearbyController extends Controller
                 'headline' => $p->headline,
                 'photo_url' => $p->photoUrl(),
                 'verified' => $p->verified_at !== null,
+                'sponsored' => (bool) $p->sponsored,
+                'featured' => (bool) $p->featured,
                 'specialties' => $p->specialties->pluck('name')->take(3)->values(),
                 // Distancia redondeada a 0,5 km: no permite triangular la ubicación.
                 'distance_km' => max(0.5, round($p->distance_km * 2) / 2),

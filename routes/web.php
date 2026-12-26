@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin\CatalogController;
 use App\Http\Controllers\Admin\PaymentAdminController;
 use App\Http\Controllers\Admin\PremiumAdminController;
+use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Professional\PromotionController;
 use App\Http\Controllers\Professional\PremiumController;
 use App\Http\Controllers\Admin\WalletAdminController;
 use App\Http\Controllers\PaymentProofController;
@@ -59,6 +61,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('solicitudes/{id}/rechazar', [RequestFeedController::class, 'decline'])->name('requests.decline');
         Route::get('contrataciones', [HiringController::class, 'professionalIndex'])->name('hirings');
         Route::get('billetera', WalletController::class)->name('wallet');
+        Route::get('promociones', [PromotionController::class, 'index'])->name('promotions');
+        Route::post('promociones/{promotion}', [PromotionController::class, 'activate'])->middleware('throttle:20,1')->name('promotions.activate');
         Route::get('premium', [PremiumController::class, 'index'])->name('premium');
         Route::post('premium', [PremiumController::class, 'store'])->middleware('throttle:10,60')->name('premium.store');
         Route::get('recargas', [RechargeController::class, 'index'])->name('recharges');
@@ -102,6 +106,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('premium/beneficios/{benefit}', [PremiumAdminController::class, 'updateBenefit'])->name('admin.premium.benefit');
         Route::post('premium/suscripciones/{subscription}/suspender', [PremiumAdminController::class, 'suspend'])->name('admin.premium.suspend');
         Route::post('premium/suscripciones/{subscription}/reactivar', [PremiumAdminController::class, 'reactivate'])->name('admin.premium.reactivate');
+        Route::get('parametros', [SettingsController::class, 'index'])->name('admin.settings');
+        Route::put('parametros/{key}', [SettingsController::class, 'update'])->name('admin.settings.update');
+        Route::put('promociones/{promotion}', [SettingsController::class, 'updatePromotion'])->name('admin.promotions.update');
         Route::get('tarifas', [WalletAdminController::class, 'tariffs'])->name('admin.tariffs');
         Route::put('tarifas/{code}', [WalletAdminController::class, 'updateTariff'])->name('admin.tariffs.update');
         Route::put('valor-credito', [WalletAdminController::class, 'updateCreditValue'])->name('admin.credit_value');

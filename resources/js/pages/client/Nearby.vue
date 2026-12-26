@@ -10,7 +10,7 @@ import { computed, ref } from 'vue';
 
 interface Pro {
     id: number; name: string; headline: string | null; photo_url: string | null; verified: boolean;
-    specialties: string[]; distance_km: number; markers: MapPoint[];
+    specialties: string[]; distance_km: number; markers: MapPoint[]; sponsored: boolean; featured: boolean;
 }
 const props = defineProps<{
     location: { lat: number; lng: number; label: string | null } | null;
@@ -81,7 +81,8 @@ const youAreHere = computed(() => (picked.value ? { ...picked.value, label: 'Tu 
                         <img v-if="p.photo_url" :src="p.photo_url" :alt="p.name" class="h-12 w-12 rounded-full object-cover" />
                         <span v-else class="flex h-12 w-12 items-center justify-center rounded-full bg-muted"><UserRound class="h-5 w-5 text-muted-foreground" /></span>
                         <span class="min-w-0 flex-1">
-                            <span class="flex items-center gap-1 font-medium">{{ p.name }} <BadgeCheck v-if="p.verified" class="h-4 w-4 text-emerald-600" aria-label="Verificado" /></span>
+                            <span class="flex items-center gap-1 font-medium">{{ p.name }} <BadgeCheck v-if="p.verified" class="h-4 w-4 text-emerald-600" aria-label="Verificado" />
+                                <span v-if="p.sponsored" class="rounded border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Patrocinado</span></span>
                             <span class="block truncate text-sm text-muted-foreground">{{ p.headline || p.specialties.join(', ') }}</span>
                         </span>
                         <span class="text-sm text-muted-foreground">~{{ String(p.distance_km).replace('.', ',') }} km</span>

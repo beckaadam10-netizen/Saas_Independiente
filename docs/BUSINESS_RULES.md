@@ -43,3 +43,28 @@ Premium compra visibilidad y herramientas, **no** trabajo garantizado ni crédit
 | Mapas | OpenStreetMap con Leaflet. |
 | Devolución de créditos de una contratación cancelada | Solo por reclamo revisado y aprobado por administración (la política es configurable). |
 | Roles | Cliente o profesional, elegido al registrarse. Los administradores solo se crean por consola. |
+
+## Promociones (Fase 10)
+
+| Promoción | Tipo | Duración | Créditos (tarifa inicial) |
+|---|---|---|---|
+| Perfil destacado 24 h / 7 / 15 / 30 días | `featured` | 24 h / 7 / 15 / 30 días | 3 / 10 / 18 / 30 |
+| Promoción de especialidad | `specialty` | 7 días (**supuesto**, editable) | 8 |
+| Destacar CV | `cv` | 30 días (**supuesto**, editable) | 10 |
+
+- **Gratuito:** paga la tarifa vigente en una transacción; el cobro usa la clave `promotion:{id}`. Sin saldo suficiente no se crea nada.
+- **Premium:** las promociones incluidas en su plan (`included_promotions`) se activan sin descontar créditos, una a la vez por tipo. Las no incluidas se pagan.
+- **Comprar de nuevo** la misma promoción extiende desde el fin de la vigente.
+- `promotions:expire` (cada hora) marca las vencidas. La vigencia real la define `ends_at`.
+
+## Motor de posicionamiento (Fase 10)
+
+Solo **reordena** profesionales ya elegibles (zona que cubre al cliente, disponibles, no suspendidos, con la especialidad): nunca agrega ni quita resultados.
+
+- **Puntaje orgánico** = 100 − distancia × `ranking_points_lost_per_km` + verificado (`ranking_points_verified`) + años de experiencia × `ranking_points_per_experience_year` (con tope) + trabajos completados × `ranking_points_per_completed_job` (con tope). La calificación, con `ranking_points_per_rating_star`, se sumará cuando exista el módulo de reseñas.
+- **Impulso pagado** = `ranking_boost` del plan Premium vigente + `ranking_points_featured` por un destacado vigente (o por una promoción de la especialidad buscada).
+- **Lugares patrocinados:** como máximo `ranking_sponsored_slots` (3), al inicio de la lista y marcados "Patrocinado". Se ordenan por puntaje orgánico más impulso.
+- **El resto** se ordena **solo por puntaje orgánico**: los gratuitos compiten en igualdad por mérito.
+- Premium y promociones nunca reemplazan los controles de seguridad ni la verificación: la insignia de verificado solo la otorga administración.
+
+Todos los pesos se editan en Administración → Parámetros, con auditoría.

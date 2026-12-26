@@ -73,3 +73,10 @@ Artisan::command('premium:expire', function (\App\Services\PremiumService $premi
 })->purpose('Vence planes Premium cumplidos');
 
 Schedule::command('premium:expire')->hourly()->withoutOverlapping();
+
+// Marca como vencidas las promociones cumplidas (la vigencia real la define ends_at).
+Artisan::command('promotions:expire', function (\App\Services\PromotionService $promotions) {
+    $this->info('Promociones vencidas: '.$promotions->expireDue());
+})->purpose('Vence promociones cumplidas');
+
+Schedule::command('promotions:expire')->hourly()->withoutOverlapping();

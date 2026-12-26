@@ -31,6 +31,8 @@ MySQL 8 en producción (MariaDB 10.4 en desarrollo local), `utf8mb4`. Llaves for
 | `premium_plans` | Plan `ANNUAL_PREMIUM` (precio, duración, a la venta) | `code` único |
 | `premium_benefits` | Beneficios configurables (int, bool, json) | Único por (plan, código) |
 | `premium_subscriptions` | Compras de Premium (copia de precio y duración, estado, vigencia) | Una sola pendiente por usuario (validado); vigencia por `starts_at`/`ends_at` |
+| `promotions` | Catálogo de promociones (tipo, duración, activa) | `code` único; precio en `pricing_rules` |
+| `promotion_campaigns` | Promoción comprada o activada (vigencia, créditos, si fue incluida por Premium) | `wallet_transaction_id` único; fechas `DATETIME` |
 | `professional_specialties` | Especialidades de cada profesional | Par único (`prof_specialty_unique`); límite configurable `specialties_max_free` |
 
 **Decisión:** `recharge_payments` se generalizó en `payments` (polimórfica), para reutilizarla en Premium sin duplicar tablas.
@@ -39,4 +41,4 @@ MySQL 8 en producción (MariaDB 10.4 en desarrollo local), `utf8mb4`. Llaves for
 
 ## Planificado (fases siguientes)
 
-`promotions`, `promotion_campaigns` (F10) · `reviews`, `complaints`, `notifications` (F5–F11).
+`reviews`, `complaints`, `notifications` (F5–F11).

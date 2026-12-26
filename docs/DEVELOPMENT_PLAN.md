@@ -15,7 +15,7 @@ Cada fase se entrega con pruebas automáticas y documentación. No se avanza con
 | 9 | Plan Anual Premium | PREMIUM_PLAN | ✅ |
 | 10 | Promociones y motor de posicionamiento | BUSINESS_RULES | ✅ |
 | 11 | Panel administrativo, verificaciones, reseñas, reclamos, notificaciones | API | ✅ |
-| 12 | Reportes financieros y comerciales | — | Pendiente |
+| 12 | Reportes financieros y comerciales | BUSINESS_RULES | ✅ |
 | 13 | Pruebas integrales (concurrencia, privacidad, aislamiento) | — | Pendiente |
 | 14 | Despliegue (Docker, VPS, respaldos) | — | Pendiente |
 

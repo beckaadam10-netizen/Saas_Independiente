@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin\AdminPanelController;
 use App\Http\Controllers\Admin\CatalogController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Professional\StatsController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Admin\PaymentAdminController;
@@ -65,6 +67,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('solicitudes/{id}/rechazar', [RequestFeedController::class, 'decline'])->name('requests.decline');
         Route::get('contrataciones', [HiringController::class, 'professionalIndex'])->name('hirings');
         Route::get('billetera', WalletController::class)->name('wallet');
+        Route::get('estadisticas', StatsController::class)->name('stats');
         Route::get('promociones', [PromotionController::class, 'index'])->name('promotions');
         Route::post('promociones/{promotion}', [PromotionController::class, 'activate'])->middleware('throttle:20,1')->name('promotions.activate');
         Route::get('premium', [PremiumController::class, 'index'])->name('premium');
@@ -110,6 +113,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('resenas', [AdminPanelController::class, 'reviews'])->name('admin.reviews');
         Route::post('resenas/{review}/visibilidad', [AdminPanelController::class, 'toggleReview'])->name('admin.reviews.toggle');
         Route::get('auditoria', [AdminPanelController::class, 'audit'])->name('admin.audit');
+        Route::get('reportes', [ReportController::class, 'index'])->name('admin.reports');
+        Route::get('reportes/financiero.csv', [ReportController::class, 'exportFinancial'])->name('admin.reports.financial_csv');
         Route::get('catalogo', [CatalogController::class, 'index'])->name('admin.catalog');
         Route::get('billeteras', [WalletAdminController::class, 'index'])->name('admin.wallets');
         Route::get('billeteras/{user}', [WalletAdminController::class, 'show'])->name('admin.wallets.show');

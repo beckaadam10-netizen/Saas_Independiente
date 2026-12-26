@@ -74,3 +74,16 @@ Todos los pesos se editan en Administración → Parámetros, con auditoría.
 - **Reseñas:** solo sobre contrataciones completadas, una por cada parte, de 1 a 5 estrellas. Las que recibe un profesional alimentan su posicionamiento. Administración puede ocultar reseñas abusivas con motivo, y al ocultarlas dejan de sumar.
 - **Reclamos:** cualquiera de las partes puede reclamar (uno abierto a la vez). Administración lo resuelve o lo rechaza y puede devolver los créditos de la contratación, una sola vez. Así se aplica la política por defecto `claim_review`.
 - **Notificaciones:** se envían solo si la transacción se confirma, y nunca incluyen datos de contacto ni ubicación.
+
+## Reportes (Fase 12)
+
+Todo se calcula desde los registros, sin cifras cargadas a mano.
+
+**Financiero:**
+- **Ingresos en Bs** = pagos **aprobados**, por fecha de aprobación, separados en recargas y Premium. Los pendientes y rechazados no cuentan. Metaline nunca registra el precio de los servicios entre las partes.
+- **Créditos emitidos** = recargas, promocionales, devoluciones y ajustes positivos. **Créditos consumidos** = contrataciones, promociones y ajustes negativos. Salen del libro de créditos.
+- **Créditos en circulación** = suma de saldos, valorizada al valor vigente del crédito. Es un dato de referencia del servicio ya cobrado que aún no se usó; para la contabilidad formal conviene registrarlo como ingreso diferido. Se exporta a CSV (separador `;`, UTF-8 con BOM).
+
+**Comercial:** embudo (publicadas → con oferta → contratadas → completadas), solicitudes y contrataciones por mes, categorías con más demanda, nuevos usuarios y Premium activos.
+
+**Estadísticas del profesional:** las básicas son para todos. Las completas (evolución mensual, tasa de éxito y créditos invertidos) se habilitan con el beneficio Premium `advanced_stats`.

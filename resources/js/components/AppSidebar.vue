@@ -4,7 +4,7 @@ import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { AlertTriangle, BadgeCheck, Bell, Briefcase, Crown, ScrollText, Star, Users, Handshake, Inbox, MapPin, Megaphone, Search, Shapes, Shield, SlidersHorizontal, Receipt, Tag, UserRound, Wallet } from 'lucide-vue-next';
+import { AlertTriangle, BadgeCheck, Bell, Briefcase, ChartColumn, Crown, ScrollText, Star, Users, Handshake, Inbox, MapPin, Megaphone, Search, Shapes, Shield, SlidersHorizontal, Receipt, Tag, UserRound, Wallet } from 'lucide-vue-next';
 import { computed } from 'vue';
 import AppLogo from './AppLogo.vue';
 
@@ -22,6 +22,7 @@ function itemsFor(role: string | undefined): NavItem[] {
         case 'admin':
             return [
                 { title: 'Administración', href: '/admin', icon: Shield },
+                { title: 'Reportes', href: '/admin/reportes', icon: ChartColumn },
                 { title: 'Usuarios', href: '/admin/usuarios', icon: Users },
                 { title: 'Verificaciones', href: '/admin/verificaciones', icon: BadgeCheck },
                 { title: 'Reclamos', href: '/admin/reclamos', icon: AlertTriangle },
@@ -40,6 +41,7 @@ function itemsFor(role: string | undefined): NavItem[] {
                 { title: 'Solicitudes', href: '/profesional/solicitudes', icon: Inbox },
                 { title: 'Contrataciones', href: '/profesional/contrataciones', icon: Handshake },
                 { title: 'Billetera', href: '/profesional/billetera', icon: Wallet },
+                { title: 'Estadísticas', href: '/profesional/estadisticas', icon: ChartColumn },
                 { title: 'Promociones', href: '/profesional/promociones', icon: Megaphone },
                 { title: 'Premium', href: '/profesional/premium', icon: Crown },
                 { title: 'Mi perfil', href: '/profesional/perfil', icon: UserRound },

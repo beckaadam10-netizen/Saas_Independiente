@@ -128,6 +128,28 @@ class GeolocationTest extends TestCase
             ->assertDontSee('-17.3935123');
     }
 
+    public function test_radius_buttons_filter_by_distance_in_both_scopes(): void
+    {
+        $client = $this->makeUser(UserRole::Client);
+        $near = $this->professional([-16.50, -68.13, 5]);    // ~0,6 km
+        $mid = $this->professional([-16.60, -68.13, 20]);    // ~12 km, su zona cubre al cliente
+        $this->professional([...self::COCHABAMBA, 10]);      // ~235 km
+
+        // Sin ubicación, el radio se ignora.
+        $this->actingAs($client)->get('/cliente/cerca?alcance=todos&radio=1')->assertInertia(fn ($p) => $p->where('radius', null)->has('professionals', 3));
+
+        $this->actingAs($client)->put('/cliente/ubicacion', ['lat' => self::LA_PAZ[0], 'lng' => self::LA_PAZ[1]]);
+
+        $this->actingAs($client)->get('/cliente/cerca?alcance=todos&radio=1')->assertInertia(fn ($p) => $p->where('radius', 1)->where('radii', [1, 3, 5, 15, 30])->has('professionals', 1)->where('professionals.0.id', $near->id));
+        $this->actingAs($client)->get('/cliente/cerca?alcance=todos&radio=15')->assertInertia(fn ($p) => $p->has('professionals', 2)->where('professionals.1.id', $mid->id));
+        $this->actingAs($client)->get('/cliente/cerca?alcance=todos')->assertInertia(fn ($p) => $p->where('radius', null)->has('professionals', 3));
+        // Un valor que no está en la lista se ignora.
+        $this->actingAs($client)->get('/cliente/cerca?alcance=todos&radio=7')->assertInertia(fn ($p) => $p->where('radius', null)->has('professionals', 3));
+        // También aplica a "Me atienden".
+        $this->actingAs($client)->get('/cliente/cerca')->assertInertia(fn ($p) => $p->has('professionals', 2));
+        $this->actingAs($client)->get('/cliente/cerca?radio=3')->assertInertia(fn ($p) => $p->has('professionals', 1)->where('professionals.0.id', $near->id));
+    }
+
     public function test_service_areas_respect_limits_bounds_and_ownership(): void
     {
         PlatformSetting::create(['key' => 'service_areas_max', 'value' => '1', 'type' => 'int']);

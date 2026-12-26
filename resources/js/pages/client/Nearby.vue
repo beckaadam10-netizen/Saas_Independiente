@@ -19,6 +19,8 @@ const props = defineProps<{
     categories: { id: number; name: string }[];
     categoryId: number | null;
     scope: 'cobertura' | 'todos';
+    radius: number | null;
+    radii: number[];
     professionals: Pro[];
 }>();
 
@@ -37,11 +39,12 @@ function saveLocation() {
     form.put(route('client.location'), { preserveScroll: true, onSuccess: () => (editing.value = false) });
 }
 // Filtros en la URL: categoría y alcance ("todos" muestra a todos los disponibles en la aplicación).
-function go(params: { category_id?: number | string | null; alcance?: string }) {
-    const next = { category_id: props.categoryId, alcance: props.scope, ...params };
+function go(params: { category_id?: number | string | null; alcance?: string; radio?: number | null }) {
+    const next = { category_id: props.categoryId, alcance: props.scope, radio: props.radius, ...params };
     const query: Record<string, string | number> = {};
     if (next.category_id) query.category_id = next.category_id;
     if (next.alcance === 'todos') query.alcance = 'todos';
+    if (next.radio) query.radio = next.radio;
     router.get(route('client.nearby'), query, { preserveScroll: true, replace: true });
 }
 const filter = (e: Event) => go({ category_id: (e.target as HTMLSelectElement).value || null });
@@ -49,6 +52,14 @@ const filter = (e: Event) => go({ category_id: (e.target as HTMLSelectElement).v
 const markers = computed(() =>
     props.professionals.flatMap((p) => p.markers.map((m) => ({ ...m, label: p.headline ? `${p.name} · ${p.headline}` : p.name, href: route('professionals.show', p.id) }))),
 );
+const emptyText = computed(() => {
+    if (props.scope === 'todos') return props.radius ? 'No hay profesionales disponibles a esa distancia. Prueba con un radio mayor.' : 'No hay profesionales disponibles en esta categoría.';
+    return props.radius
+        ? 'No hay profesionales que atiendan tu zona a esa distancia. Prueba con un radio mayor o con "Todos en el mapa".'
+        : 'No hay profesionales disponibles que atiendan tu zona en esta categoría. Prueba con "Todos en el mapa".';
+});
+// Círculo del radio elegido alrededor del cliente.
+const radiusCircle = computed(() => (props.radius && props.location ? [{ lat: props.location.lat, lng: props.location.lng, radiusKm: props.radius, label: `Radio de ${props.radius} km` }] : []));
 const youAreHere = computed(() => (picked.value ? { ...picked.value, label: 'Tu ubicación' } : null));
 </script>
 
@@ -89,13 +100,34 @@ const youAreHere = computed(() => (picked.value ? { ...picked.value, label: 'Tu 
             </div>
 
             <div class="h-72 sm:h-96">
-                <MapView :center="picked" :markers="markers" :selected="youAreHere" :pickable="editing" :zoom="12" :fit-markers="scope === 'todos' && !editing" label="Mapa de profesionales" @pick="pick" />
+                <MapView :center="picked" :markers="markers" :circles="radiusCircle" :selected="youAreHere" :pickable="editing" :zoom="12" :fit-markers="(scope === 'todos' || !!radius) && !editing" label="Mapa de profesionales" @pick="pick" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm text-muted-foreground">Distancia:</span>
+                <div class="inline-flex flex-wrap rounded-lg border bg-card p-1" role="group" aria-label="Radio de búsqueda">
+                    <button
+                        v-for="r in [null, ...radii]"
+                        :key="r ?? 'todos'"
+                        type="button"
+                        :disabled="!location"
+                        :aria-pressed="radius === r"
+                        :class="[
+                            'rounded-md px-3 py-1.5 text-sm font-medium tabular-nums transition disabled:cursor-not-allowed disabled:opacity-50',
+                            radius === r ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+                        ]"
+                        @click="go({ radio: r })"
+                    >
+                        {{ r ? `${r} km` : 'Sin límite' }}
+                    </button>
+                </div>
+                <span v-if="!location" class="text-xs text-muted-foreground">Guarda tu ubicación para filtrar por distancia.</span>
+                <span v-else class="text-xs text-muted-foreground">{{ professionals.length }} {{ professionals.length === 1 ? 'profesional' : 'profesionales' }}{{ radius ? ` a menos de ${radius} km` : '' }}</span>
             </div>
             <p class="text-xs text-muted-foreground">Las ubicaciones de los profesionales son aproximadas. Toca un punto para ver su perfil.<span v-if="scope === 'todos'"> En "Todos" aparecen también los que no atienden tu zona.</span></p>
 
             <p v-if="!location && scope === 'cobertura'" class="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Guarda tu ubicación para ver profesionales cercanos.</p>
             <p v-else-if="professionals.length === 0" class="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-                {{ scope === 'todos' ? 'No hay profesionales disponibles en esta categoría.' : 'No hay profesionales disponibles que atiendan tu zona en esta categoría. Prueba con "Todos en el mapa".' }}
+                {{ emptyText }}
             </p>
             <ul v-else class="divide-y rounded-xl border">
                 <li v-for="p in professionals" :key="p.id">

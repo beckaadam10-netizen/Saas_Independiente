@@ -35,7 +35,7 @@ function draw() {
     layer.clearLayers();
     // Se usan círculos vectoriales (no íconos de imagen) para no depender de archivos externos.
     props.circles.forEach((c) =>
-        L.circle([c.lat, c.lng], { radius: c.radiusKm * 1000, color: '#257de0', weight: 2, fillOpacity: 0.08 })
+        L.circle([c.lat, c.lng], { radius: c.radiusKm * 1000, color: '#4f46e5', weight: 2, fillOpacity: 0.08 })
             .bindTooltip(c.label ?? '')
             .addTo(layer!),
     );
@@ -50,10 +50,12 @@ function draw() {
             .bindTooltip(props.selected.label ?? 'Punto elegido')
             .addTo(layer);
     }
-    if (props.fitMarkers && props.markers.length) {
-        const points = props.markers.map((m) => L.latLng(m.lat, m.lng));
-        if (props.selected) points.push(L.latLng(props.selected.lat, props.selected.lng));
-        map.fitBounds(L.latLngBounds(points), { padding: [32, 32], maxZoom: 14 });
+    if (props.fitMarkers && (props.markers.length || props.circles.length)) {
+        // Encuadra marcadores, punto elegido y círculos completos.
+        const bounds = L.latLngBounds(props.markers.map((m) => L.latLng(m.lat, m.lng)));
+        if (props.selected) bounds.extend(L.latLng(props.selected.lat, props.selected.lng));
+        props.circles.forEach((c) => bounds.extend(L.latLng(c.lat, c.lng).toBounds(c.radiusKm * 2000)));
+        map.fitBounds(bounds, { padding: [32, 32], maxZoom: 14 });
     }
 }
 

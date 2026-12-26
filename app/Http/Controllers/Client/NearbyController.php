@@ -43,13 +43,19 @@ class NearbyController extends Controller
             ? Specialty::selectable()->whereHas('category', fn ($q) => $q->where('id', $categoryId)->orWhere('parent_id', $categoryId))->pluck('specialties.id')->all()
             : [];
 
+        // Radio de búsqueda: solo valores de la lista configurada y solo si el cliente tiene ubicación.
+        $radii = config('marketplace.geo.search_radii_km');
+        $radius = in_array($request->integer('radio'), $radii, true) && $user->location_lat !== null ? $request->integer('radio') : null;
+        // Se filtra con la misma distancia redondeada que se muestra, para no revelar más precisión.
+        $withinRadius = fn ($list) => $radius === null ? $list : $list->filter(fn ($p) => $p->distance_km !== null && self::roundedKm($p->distance_km) <= $radius)->values();
+
         $professionals = collect();
         if ($categoryId && ! $specialtyIds) {
             // Categoría sin especialidades activas: nadie puede atenderla.
         } elseif ($scope === 'todos') {
-            $professionals = $geo->availableProfessionals($user->location_lat, $user->location_lng, $specialtyIds);
+            $professionals = $withinRadius($geo->availableProfessionals($user->location_lat, $user->location_lng, $specialtyIds));
         } elseif ($user->location_lat !== null) {
-            $professionals = $ranking->rank($geo->professionalsCovering($user->location_lat, $user->location_lng, $specialtyIds), $specialtyIds);
+            $professionals = $ranking->rank($withinRadius($geo->professionalsCovering($user->location_lat, $user->location_lng, $specialtyIds)), $specialtyIds);
         }
 
         return Inertia::render('client/Nearby', [
@@ -60,6 +66,8 @@ class NearbyController extends Controller
             'categories' => $catalog->activeTree(),
             'categoryId' => $categoryId,
             'scope' => $scope,
+            'radius' => $radius,
+            'radii' => $radii,
             'professionals' => $professionals->map(fn (ProfessionalProfile $p) => [
                 'id' => $p->id,
                 'name' => $p->user->name,
@@ -72,10 +80,16 @@ class NearbyController extends Controller
                 'rating' => \App\Services\ReviewService::summaryFor($p->user_id),
                 'specialties' => $p->specialties->pluck('name')->take(3)->values(),
                 // Distancia redondeada a 0,5 km: no permite triangular la ubicación.
-                'distance_km' => $p->distance_km === null ? null : max(0.5, round($p->distance_km * 2) / 2),
+                'distance_km' => $p->distance_km === null ? null : self::roundedKm($p->distance_km),
                 'markers' => $p->serviceAreas->map(fn ($a) => GeoService::approximate($a->lat, $a->lng))->values(),
             ])->values(),
             'bounds' => config('marketplace.geo.bounds'),
         ]);
+    }
+
+    /** Distancia redondeada a 0,5 km (mínimo 0,5): no permite triangular la ubicación. */
+    private static function roundedKm(float $km): float
+    {
+        return max(0.5, round($km * 2) / 2);
     }
 }

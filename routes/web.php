@@ -28,7 +28,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', fn () => Inertia::render('Welcome'))->name('home');
+Route::get('/', fn () => Inertia::render('Welcome', [
+    'categories' => \App\Models\Category::whereNull('parent_id')->active()->orderBy('sort_order')->orderBy('name')->get(['id', 'name', 'icon']),
+    'stats' => [
+        'professionals' => \App\Models\ProfessionalProfile::count(),
+        'verified' => \App\Models\ProfessionalProfile::whereNotNull('verified_at')->count(),
+    ],
+]))->name('home');
 Route::get('profesionales/{profile}', [ProfileController::class, 'show'])->name('professionals.show');
 
 Route::middleware(['auth', 'verified'])->group(function () {

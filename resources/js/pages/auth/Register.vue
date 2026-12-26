@@ -14,7 +14,8 @@ const roles = [
 ];
 
 const form = useForm({
-    role: 'client',
+    // Desde "Ofrezco servicios" llega ?rol=profesional.
+    role: typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('rol') === 'profesional' ? 'professional' : 'client',
     name: '',
     email: '',
     password: '',

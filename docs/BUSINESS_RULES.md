@@ -82,7 +82,7 @@ Todo se calcula desde los registros, sin cifras cargadas a mano.
 **Financiero:**
 - **Ingresos en Bs** = pagos **aprobados**, por fecha de aprobación, separados en recargas y Premium. Los pendientes y rechazados no cuentan. Metaline nunca registra el precio de los servicios entre las partes.
 - **Créditos emitidos** = recargas, promocionales, devoluciones y ajustes positivos. **Créditos consumidos** = contrataciones, promociones y ajustes negativos. Salen del libro de créditos.
-- **Créditos en circulación** = suma de saldos, valorizada al valor vigente del crédito. Es un dato de referencia del servicio ya cobrado que aún no se usó; para la contabilidad formal conviene registrarlo como ingreso diferido. Se exporta a CSV (separador `;`, UTF-8 con BOM).
+- **Créditos en circulación** = suma de saldos, valorizada al valor vigente del crédito. Es un dato de referencia: **incluye créditos promocionales que no se cobraron**, así que no equivale a dinero recibido; para la contabilidad formal conviene registrarlo como ingreso diferido. Se exporta a CSV (separador `;`, UTF-8 con BOM).
 
 **Comercial:** embudo (publicadas → con oferta → contratadas → completadas), solicitudes y contrataciones por mes, categorías con más demanda, nuevos usuarios y Premium activos.
 

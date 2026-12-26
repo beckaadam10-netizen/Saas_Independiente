@@ -16,6 +16,9 @@ php artisan migrate
 php artisan db:seed --class=CatalogSeeder   # catálogo inicial
 php artisan db:seed --class=PricingSeeder   # tarifas iniciales en créditos
 php artisan app:create-admin admin@tu-dominio.com
+# Opcional, solo en local: cuentas de demostración (contraseña: password)
+# admin@demo.bo · cliente@demo.bo · pro1@demo.bo · pro2@demo.bo · pro3@demo.bo
+php artisan db:seed --class=DemoSeeder
 npm run dev   # en otra terminal: php artisan serve
 ```
 

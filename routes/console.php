@@ -80,3 +80,25 @@ Artisan::command('promotions:expire', function (\App\Services\PromotionService $
 })->purpose('Vence promociones cumplidas');
 
 Schedule::command('promotions:expire')->hourly()->withoutOverlapping();
+
+// Solo en pruebas: sondas para verificar concurrencia real desde procesos paralelos.
+if (app()->environment('testing')) {
+    Artisan::command('test:debit-probe {user} {key} {credits=5}', function () {
+        $user = User::findOrFail($this->argument('user'));
+        try {
+            app(\App\Services\WalletService::class)->debit($user, (int) $this->argument('credits'), \App\Enums\WalletTransactionType::HiringCharge, 'Sonda', $this->argument('key'));
+            $this->line('OK');
+        } catch (\App\Exceptions\InsufficientCreditsException) {
+            $this->line('INSUFFICIENT');
+        }
+    });
+
+    Artisan::command('test:confirm-probe {profile} {request}', function () {
+        try {
+            app(\App\Services\HiringService::class)->confirm(\App\Models\ProfessionalProfile::findOrFail($this->argument('profile')), \App\Models\ServiceRequest::findOrFail($this->argument('request')));
+            $this->line('OK');
+        } catch (\Throwable $e) {
+            $this->line('ERR '.class_basename($e));
+        }
+    });
+}

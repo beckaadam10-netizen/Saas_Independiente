@@ -68,7 +68,7 @@ const noRevenue = computed(() => props.revenue.every((r) => Number(r.total) === 
                 <div class="rounded-xl border p-4">
                     <p class="text-sm text-muted-foreground">Créditos en circulación</p>
                     <p class="mt-1 text-2xl font-semibold">{{ outstanding.credits }}</p>
-                    <p class="text-xs text-muted-foreground">≈ {{ formatBs(outstanding.value_bs) }} cobrados y aún no usados</p>
+                    <p class="text-xs text-muted-foreground">≈ {{ formatBs(outstanding.value_bs) }} al valor vigente · incluye créditos promocionales (no cobrados)</p>
                 </div>
                 <div class="rounded-xl border p-4">
                     <p class="text-sm text-muted-foreground">Premium activos</p>

@@ -24,7 +24,7 @@ export function useChartTheme() {
             legend: series.length > 1 ? { top: 0, left: 0, icon: 'roundRect', itemWidth: 10, itemHeight: 10, textStyle: { color: t.muted } } : undefined,
             tooltip: { trigger: 'axis', backgroundColor: t.surface, borderColor: t.axis, textStyle: { color: t.text, fontSize: 12 }, valueFormatter: yFormatter },
             xAxis: { type: 'category', data: labels, axisLine: { lineStyle: { color: t.axis } }, axisTick: { show: false }, axisLabel: { color: t.muted, fontSize: 11 } },
-            yAxis: { type: 'value', splitLine: { lineStyle: { color: t.grid } }, axisLabel: { color: t.muted, fontSize: 11, formatter: yFormatter } },
+            yAxis: { type: 'value', minInterval: yFormatter ? undefined : 1, splitLine: { lineStyle: { color: t.grid } }, axisLabel: { color: t.muted, fontSize: 11, formatter: yFormatter } },
             series: series.map((s) => {
                 const color = s.slot === 2 ? t.series2 : t.series1;
                 return s.type === 'line'

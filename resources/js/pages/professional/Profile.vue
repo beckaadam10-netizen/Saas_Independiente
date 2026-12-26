@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { UserRound as PageIcon } from 'lucide-vue-next';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -59,7 +61,7 @@ function remove(routeName: string, id: number, what: string) {
     <AppLayout :breadcrumbs="[{ title: 'Mi perfil', href: '/profesional/perfil' }]">
         <div class="mx-auto flex w-full max-w-3xl flex-col gap-8 p-4">
             <div class="flex items-center justify-between gap-3">
-                <h1 class="text-xl font-semibold">Mi perfil profesional</h1>
+                <PageHeader :icon="PageIcon" tone="fuchsia">Mi perfil profesional</PageHeader>
                 <Button variant="outline" size="sm" as-child>
                     <Link :href="route('professionals.show', profile.id)"><ExternalLink class="mr-1 h-4 w-4" /> Ver perfil público</Link>
                 </Button>

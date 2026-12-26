@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { Wallet as PageIcon } from 'lucide-vue-next';
 import InputError from '@/components/InputError.vue';
 import LedgerTable, { type LedgerRow } from '@/components/LedgerTable.vue';
 import { Button } from '@/components/ui/button';
@@ -34,7 +36,7 @@ function refund(row: LedgerRow) {
     <AppLayout :breadcrumbs="[{ title: 'Billeteras', href: '/admin/billeteras' }, { title: professional.name, href: '#' }]">
         <div class="mx-auto flex w-full max-w-5xl flex-col gap-5 p-4">
             <div>
-                <h1 class="text-xl font-semibold">{{ professional.name }}</h1>
+                <PageHeader :icon="PageIcon" tone="emerald">{{ professional.name }}</PageHeader>
                 <p class="text-sm text-muted-foreground">{{ professional.email }} · Saldo: <strong>{{ balance }} créditos</strong></p>
             </div>
 

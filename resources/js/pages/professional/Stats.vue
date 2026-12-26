@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { ChartColumn as PageIcon } from 'lucide-vue-next';
 import ChartCard from '@/components/ChartCard.vue';
 import EChart from '@/components/EChart.vue';
 import { Button } from '@/components/ui/button';
@@ -27,7 +29,7 @@ const option = computed(() =>
     <Head title="Estadísticas" />
     <AppLayout :breadcrumbs="[{ title: 'Estadísticas', href: '/profesional/estadisticas' }]">
         <div class="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4">
-            <h1 class="text-xl font-semibold">Mis estadísticas</h1>
+            <PageHeader :icon="PageIcon" tone="indigo">Mis estadísticas</PageHeader>
             <section class="grid gap-3 sm:grid-cols-4">
                 <div class="rounded-xl border p-4"><p class="text-sm text-muted-foreground">Ofertas enviadas</p><p class="mt-1 text-2xl font-semibold">{{ basic.offers_sent }}</p></div>
                 <div class="rounded-xl border p-4"><p class="text-sm text-muted-foreground">Contrataciones</p><p class="mt-1 text-2xl font-semibold">{{ basic.hirings }}</p></div>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { Bell as PageIcon } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { timeAgo } from '@/lib/format';
@@ -14,7 +16,7 @@ const readAll = () => router.post(route('notifications.read_all'), {}, { preserv
     <AppLayout :breadcrumbs="[{ title: 'Notificaciones', href: '/notificaciones' }]">
         <div class="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
             <div class="flex items-center justify-between">
-                <h1 class="text-xl font-semibold">Notificaciones</h1>
+                <PageHeader :icon="PageIcon" tone="indigo">Notificaciones</PageHeader>
                 <Button v-if="notifications.data.some((n) => !n.read)" variant="outline" size="sm" @click="readAll">Marcar todas como leídas</Button>
             </div>
             <p v-if="!notifications.data.length" class="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">No tienes notificaciones.</p>

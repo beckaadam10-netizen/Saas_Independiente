@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { SlidersHorizontal as PageIcon } from 'lucide-vue-next';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -32,7 +34,7 @@ const savePromo = (p: Promo) => router.put(route('admin.promotions.update', p.id
     <Head title="Parámetros" />
     <AppLayout :breadcrumbs="[{ title: 'Administración', href: '/admin' }, { title: 'Parámetros', href: '/admin/parametros' }]">
         <div class="flex flex-1 flex-col gap-6 p-4">
-            <h1 class="text-xl font-semibold">Parámetros del sistema</h1>
+            <PageHeader :icon="PageIcon" tone="amber">Parámetros del sistema</PageHeader>
             <InputError :message="(page.props.errors as Record<string, string>)?.value" />
 
             <section v-for="g in groups" :key="g.title" class="space-y-2">

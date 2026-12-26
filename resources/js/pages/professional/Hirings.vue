@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { Handshake as PageIcon } from 'lucide-vue-next';
 import FeedbackPanel from '@/components/FeedbackPanel.vue';
 import HiringActions from '@/components/HiringActions.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
@@ -21,7 +23,7 @@ const mapUrl = (l: { lat: number; lng: number }) => `https://www.openstreetmap.o
     <Head title="Mis contrataciones" />
     <AppLayout :breadcrumbs="[{ title: 'Contrataciones', href: '/profesional/contrataciones' }]">
         <div class="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
-            <h1 class="text-xl font-semibold">Mis contrataciones</h1>
+            <PageHeader :icon="PageIcon" tone="emerald">Mis contrataciones</PageHeader>
             <p v-if="!hirings.data.length" class="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Todavía no tienes contrataciones confirmadas.</p>
             <article v-for="h in hirings.data" :key="h.id" class="space-y-3 rounded-xl border p-4">
                 <div class="flex flex-wrap items-start justify-between gap-2">

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { Shapes as PageIcon } from 'lucide-vue-next';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -52,7 +54,7 @@ function destroy(routeName: string, id: number, name: string) {
     <Head title="Catálogo" />
     <AppLayout :breadcrumbs="[{ title: 'Administración', href: '/admin' }, { title: 'Catálogo', href: '/admin/catalogo' }]">
         <div class="flex flex-1 flex-col gap-6 p-4">
-            <h1 class="text-xl font-semibold">Categorías y especialidades</h1>
+            <PageHeader :icon="PageIcon" tone="amber">Categorías y especialidades</PageHeader>
 
             <form class="grid gap-3 rounded-xl border p-4 sm:grid-cols-[1fr_12rem_10rem_auto] sm:items-start" @submit.prevent="addCategory">
                 <div>

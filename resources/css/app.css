@@ -81,6 +81,29 @@ html {
     }
 }
 
+/*
+ * Estilo común del área de contenido (todas las pantallas con menú lateral):
+ * tarjetas, listas y tablas con fondo de tarjeta y sombra suave; encabezados de
+ * tabla teñidos; el subtítulo de una pantalla queda alineado con su título.
+ */
+@layer components {
+    .app-content {
+        background-image: radial-gradient(60rem 18rem at 100% -4rem, hsl(var(--primary) / 0.06), transparent 70%);
+    }
+    .app-content :is(section, ul, form, div, figure, article).rounded-xl.border {
+        @apply bg-card shadow-sm shadow-slate-900/[0.04];
+    }
+    .app-content ul.divide-y > li {
+        @apply transition-colors hover:bg-primary/[0.03];
+    }
+    .app-content thead {
+        @apply bg-primary/[0.05] text-foreground/70;
+    }
+    .page-header + p {
+        @apply mt-1 pl-[3.25rem];
+    }
+}
+
 @layer base {
     * {
         @apply border-border;

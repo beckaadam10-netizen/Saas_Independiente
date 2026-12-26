@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { MapPin as PageIcon } from 'lucide-vue-next';
 import InputError from '@/components/InputError.vue';
 import MapView, { type MapPoint } from '@/components/MapView.vue';
 import { Button } from '@/components/ui/button';
@@ -53,7 +55,7 @@ const saveSlots = () => slots.put(route('professional.availability.sync'), keep)
         <div class="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4">
             <section class="space-y-3 rounded-xl border p-4">
                 <div class="flex items-baseline justify-between">
-                    <h1 class="text-lg font-semibold">Zonas de atención</h1>
+                    <PageHeader :icon="PageIcon" tone="sky">Zonas de atención</PageHeader>
                     <span class="text-xs text-muted-foreground">{{ areas.length }} de {{ limits.areas }}</span>
                 </div>
                 <p class="text-sm text-muted-foreground">

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { Star as PageIcon } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { formatDate } from '@/lib/format';
@@ -17,7 +19,7 @@ function toggle(r: Row) {
     <Head title="Reseñas" />
     <AppLayout :breadcrumbs="[{ title: 'Administración', href: '/admin' }, { title: 'Reseñas', href: '/admin/resenas' }]">
         <div class="flex flex-1 flex-col gap-4 p-4">
-            <h1 class="text-xl font-semibold">Reseñas</h1>
+            <PageHeader :icon="PageIcon" tone="amber">Reseñas</PageHeader>
             <ul class="divide-y rounded-xl border">
                 <li v-for="r in reviews.data" :key="r.id" :class="['flex flex-wrap items-start gap-3 px-4 py-3 text-sm', r.hidden && 'opacity-60']">
                     <span class="w-16 font-semibold">{{ '★'.repeat(r.rating) }}</span>

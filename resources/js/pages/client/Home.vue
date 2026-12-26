@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { Search as PageIcon } from 'lucide-vue-next';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { categoryIcon } from '@/lib/categoryIcons';
 import { toneChip, toneCycle } from '@/lib/tones';
@@ -21,7 +23,7 @@ const filtered = computed(() => {
     <AppLayout :breadcrumbs="[{ title: 'Inicio', href: '/cliente' }]">
         <div class="flex flex-1 flex-col gap-5 p-4">
             <div>
-                <h1 class="text-xl font-semibold">¿Qué servicio necesitas?</h1>
+                <PageHeader :icon="PageIcon" tone="indigo">¿Qué servicio necesitas?</PageHeader>
                 <p class="text-sm text-muted-foreground">Elige una categoría y publica tu solicitud con tu presupuesto.</p>
             </div>
             <input

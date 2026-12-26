@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { ChartColumn as PageIcon } from 'lucide-vue-next';
 import ChartCard from '@/components/ChartCard.vue';
 import EChart from '@/components/EChart.vue';
 import { Button } from '@/components/ui/button';
@@ -52,7 +54,7 @@ const noRevenue = computed(() => props.revenue.every((r) => Number(r.total) === 
     <AppLayout :breadcrumbs="[{ title: 'Administración', href: '/admin' }, { title: 'Reportes', href: '/admin/reportes' }]">
         <div class="flex flex-1 flex-col gap-6 p-4">
             <div class="flex flex-wrap items-end gap-2">
-                <h1 class="mr-auto text-xl font-semibold">Reportes</h1>
+                <PageHeader :icon="PageIcon" tone="indigo" class="mr-auto">Reportes</PageHeader>
                 <label class="grid gap-1 text-xs">Desde<Input v-model="period.from" type="month" class="h-9 w-40" /></label>
                 <label class="grid gap-1 text-xs">Hasta<Input v-model="period.to" type="month" class="h-9 w-40" /></label>
                 <Button variant="outline" @click="apply">Aplicar</Button>

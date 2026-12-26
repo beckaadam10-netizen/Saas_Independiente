@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { PencilLine as PageIcon } from 'lucide-vue-next';
 import InputError from '@/components/InputError.vue';
 import MapView, { type MapPoint } from '@/components/MapView.vue';
 import { Button } from '@/components/ui/button';
@@ -61,7 +63,7 @@ function submit() {
     <Head title="Nueva solicitud" />
     <AppLayout :breadcrumbs="[{ title: 'Mis solicitudes', href: '/cliente/solicitudes' }, { title: 'Nueva', href: '#' }]">
         <form class="mx-auto flex w-full max-w-2xl flex-col gap-5 p-4" @submit.prevent="submit">
-            <h1 class="text-xl font-semibold">¿Qué necesitas?</h1>
+            <PageHeader :icon="PageIcon" tone="fuchsia">¿Qué necesitas?</PageHeader>
 
             <div class="grid gap-4 sm:grid-cols-2">
                 <div class="grid gap-2">

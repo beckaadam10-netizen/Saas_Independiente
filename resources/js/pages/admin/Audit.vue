@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { ScrollText as PageIcon } from 'lucide-vue-next';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
@@ -16,7 +18,7 @@ const fmt = (v: unknown) => (v ? JSON.stringify(v) : '');
     <AppLayout :breadcrumbs="[{ title: 'Administración', href: '/admin' }, { title: 'Auditoría', href: '/admin/auditoria' }]">
         <div class="flex flex-1 flex-col gap-4 p-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <h1 class="text-xl font-semibold">Auditoría</h1>
+                <PageHeader :icon="PageIcon" tone="amber">Auditoría</PageHeader>
                 <form @submit.prevent="search"><Input v-model="action" type="search" placeholder="Filtrar por acción (ej. credits, payment)" class="w-72" /></form>
             </div>
             <div class="overflow-x-auto rounded-xl border">

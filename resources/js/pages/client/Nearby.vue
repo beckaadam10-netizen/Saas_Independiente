@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { MapPin as PageIcon } from 'lucide-vue-next';
 import InputError from '@/components/InputError.vue';
 import MapView, { type MapPoint } from '@/components/MapView.vue';
 import { Button } from '@/components/ui/button';
@@ -47,7 +49,7 @@ const youAreHere = computed(() => (picked.value ? { ...picked.value, label: 'Tu 
     <AppLayout :breadcrumbs="[{ title: 'Profesionales cerca', href: '/cliente/cerca' }]">
         <div class="flex flex-1 flex-col gap-4 p-4">
             <div class="flex flex-wrap items-center gap-2">
-                <h1 class="mr-auto text-xl font-semibold">Profesionales cerca de ti</h1>
+                <PageHeader :icon="PageIcon" tone="sky" class="mr-auto">Profesionales cerca de ti</PageHeader>
                 <select class="h-10 rounded-md border border-input bg-background px-3 text-sm" aria-label="Categoría" :value="categoryId ?? ''" @change="filter">
                     <option value="">Todas las categorías</option>
                     <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { Megaphone as PageIcon } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { formatDate } from '@/lib/format';
@@ -25,7 +27,7 @@ function activate(p: Promo) {
     <AppLayout :breadcrumbs="[{ title: 'Promociones', href: '/profesional/promociones' }]">
         <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <h1 class="text-xl font-semibold">Promociones</h1>
+                <PageHeader :icon="PageIcon" tone="rose">Promociones</PageHeader>
                 <span class="text-sm">Saldo: <strong>{{ balance }} créditos</strong> · <Link :href="route('professional.recharges')" class="underline">Recargar</Link></span>
             </div>
             <p class="text-sm text-muted-foreground">

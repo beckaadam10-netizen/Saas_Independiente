@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { Crown as PageIcon } from 'lucide-vue-next';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -33,7 +35,7 @@ const reactivate = (s: Sub) => router.post(route('admin.premium.reactivate', s.i
     <Head title="Plan Premium" />
     <AppLayout :breadcrumbs="[{ title: 'Administración', href: '/admin' }, { title: 'Premium', href: '/admin/premium' }]">
         <div class="flex flex-1 flex-col gap-6 p-4">
-            <h1 class="text-xl font-semibold">Plan Anual Premium</h1>
+            <PageHeader :icon="PageIcon" tone="amber">Plan Anual Premium</PageHeader>
 
             <form v-if="plan" class="flex flex-wrap items-end gap-3 rounded-xl border p-4" @submit.prevent="savePlan">
                 <label class="grid gap-1 text-sm">Precio (Bs)<Input v-model="planForm.price_bs" inputmode="decimal" class="w-32" /></label>

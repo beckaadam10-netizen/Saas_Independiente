@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { FileText as PageIcon } from 'lucide-vue-next';
 import InputError from '@/components/InputError.vue';
 import MapView from '@/components/MapView.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
@@ -55,7 +57,7 @@ const marker = computed(() => [{ ...props.request.approx_location, label: 'Ubica
         <div class="mx-auto flex w-full max-w-3xl flex-col gap-5 p-4">
             <div class="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                    <h1 class="text-xl font-semibold">{{ request.title }}</h1>
+                    <PageHeader :icon="PageIcon" tone="indigo">{{ request.title }}</PageHeader>
                     <p class="text-sm text-muted-foreground">{{ request.category }}<span v-if="request.specialty"> · {{ request.specialty }}</span> · {{ request.client_first_name }}</p>
                 </div>
                 <StatusBadge :status="request.status" :label="request.status_label" />

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { LayoutDashboard as PageIcon } from 'lucide-vue-next';
 import StatCard from '@/components/StatCard.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head } from '@inertiajs/vue3';
@@ -14,7 +16,7 @@ defineProps<{
     <AppLayout :breadcrumbs="[{ title: 'Administración', href: '/admin' }]">
         <div class="flex flex-1 flex-col gap-6 p-4">
             <div>
-                <h1 class="text-xl font-semibold">Administración</h1>
+                <PageHeader :icon="PageIcon" tone="indigo">Administración</PageHeader>
                 <p class="text-sm text-muted-foreground">Lo que requiere revisión y la actividad del marketplace.</p>
             </div>
 

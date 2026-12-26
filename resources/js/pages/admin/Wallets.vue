@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { Wallet as PageIcon } from 'lucide-vue-next';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
@@ -14,7 +16,7 @@ const submit = () => router.get(route('admin.wallets'), search.value ? { q: sear
     <AppLayout :breadcrumbs="[{ title: 'Administración', href: '/admin' }, { title: 'Billeteras', href: '/admin/billeteras' }]">
         <div class="flex flex-1 flex-col gap-4 p-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <h1 class="text-xl font-semibold">Billeteras de profesionales</h1>
+                <PageHeader :icon="PageIcon" tone="emerald">Billeteras de profesionales</PageHeader>
                 <form class="w-full sm:w-72" @submit.prevent="submit"><Input v-model="search" type="search" placeholder="Buscar por nombre o correo" /></form>
             </div>
             <ul class="divide-y rounded-xl border">

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { Coins as PageIcon } from 'lucide-vue-next';
 import InputError from '@/components/InputError.vue';
 import PayWithQrDialog from '@/components/PayWithQrDialog.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
@@ -34,7 +36,7 @@ const tone = (s: string) => ({ pending: 'awaiting_professional_confirmation', ap
     <AppLayout :breadcrumbs="[{ title: 'Billetera', href: '/profesional/billetera' }, { title: 'Recargar', href: '#' }]">
         <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
             <div>
-                <h1 class="text-xl font-semibold">Recargar créditos</h1>
+                <PageHeader :icon="PageIcon" tone="amber">Recargar créditos</PageHeader>
                 <p class="text-sm text-muted-foreground">Elige un paquete, paga con el QR y avísanos. Los créditos no vencen.</p>
             </div>
 

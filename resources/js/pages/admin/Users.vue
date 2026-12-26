@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { Users as PageIcon } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -25,7 +27,7 @@ function toggle(u: Row) {
     <Head title="Usuarios" />
     <AppLayout :breadcrumbs="[{ title: 'Administración', href: '/admin' }, { title: 'Usuarios', href: '/admin/usuarios' }]">
         <div class="flex flex-1 flex-col gap-4 p-4">
-            <h1 class="text-xl font-semibold">Usuarios</h1>
+            <PageHeader :icon="PageIcon" tone="sky">Usuarios</PageHeader>
             <form class="flex flex-wrap gap-2" @submit.prevent="search">
                 <Input v-model="filters.q" type="search" placeholder="Nombre o correo" class="w-64" />
                 <select v-model="filters.role" class="h-10 rounded-md border border-input bg-background px-3 text-sm" aria-label="Rol">

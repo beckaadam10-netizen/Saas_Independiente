@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { AlertTriangle as PageIcon } from 'lucide-vue-next';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -28,7 +30,7 @@ function decide(c: Row, status: 'resolved' | 'rejected') {
     <Head title="Reclamos" />
     <AppLayout :breadcrumbs="[{ title: 'Administración', href: '/admin' }, { title: 'Reclamos', href: '/admin/reclamos' }]">
         <div class="flex flex-1 flex-col gap-4 p-4">
-            <h1 class="text-xl font-semibold">Reclamos</h1>
+            <PageHeader :icon="PageIcon" tone="rose">Reclamos</PageHeader>
             <nav class="flex gap-1">
                 <Link v-for="(label, key) in tabs" :key="key" :href="route('admin.complaints', { status: key })" :class="['rounded-md px-3 py-1 text-sm', status === key ? 'bg-primary text-primary-foreground' : 'hover:bg-muted']">{{ label }}</Link>
             </nav>

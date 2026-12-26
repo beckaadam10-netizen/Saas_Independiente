@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { BadgeCheck as PageIcon } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { formatDate } from '@/lib/format';
@@ -21,7 +23,7 @@ const toggleCert = (c: Cert) => router.post(route('admin.certifications.toggle',
     <Head title="Verificaciones" />
     <AppLayout :breadcrumbs="[{ title: 'Administración', href: '/admin' }, { title: 'Verificaciones', href: '/admin/verificaciones' }]">
         <div class="flex flex-1 flex-col gap-4 p-4">
-            <h1 class="text-xl font-semibold">Verificaciones pendientes</h1>
+            <PageHeader :icon="PageIcon" tone="sky">Verificaciones pendientes</PageHeader>
             <p class="text-sm text-muted-foreground">La verificación es gratuita y no se vende. Otórgala solo después de comprobar la identidad y los documentos.</p>
             <p v-if="!profiles.length" class="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">No hay solicitudes pendientes.</p>
             <article v-for="p in profiles" :key="p.id" class="space-y-3 rounded-xl border p-4">

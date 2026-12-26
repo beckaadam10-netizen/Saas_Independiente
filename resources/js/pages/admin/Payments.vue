@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { Receipt as PageIcon } from 'lucide-vue-next';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -39,7 +41,7 @@ const saveInstructions = () => instr.post(route('admin.payment_instructions'), {
     <AppLayout :breadcrumbs="[{ title: 'Administración', href: '/admin' }, { title: 'Pagos', href: '/admin/pagos' }]">
         <div class="flex flex-1 flex-col gap-6 p-4">
             <section class="space-y-3">
-                <h1 class="text-xl font-semibold">Pagos por revisar</h1>
+                <PageHeader :icon="PageIcon" tone="emerald">Pagos por revisar</PageHeader>
                 <nav class="flex gap-1">
                     <Link v-for="(label, key) in tabs" :key="key" :href="route('admin.payments', { status: key })" :class="['rounded-md px-3 py-1 text-sm', status === key ? 'bg-primary text-primary-foreground' : 'hover:bg-muted']">{{ label }}</Link>
                 </nav>

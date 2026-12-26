@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import { Tag as PageIcon } from 'lucide-vue-next';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,7 +32,7 @@ const saveValue = () => value.put(route('admin.credit_value'), { preserveScroll:
     <Head title="Tarifas" />
     <AppLayout :breadcrumbs="[{ title: 'Administración', href: '/admin' }, { title: 'Tarifas', href: '/admin/tarifas' }]">
         <div class="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4">
-            <h1 class="text-xl font-semibold">Tarifas en créditos</h1>
+            <PageHeader :icon="PageIcon" tone="emerald">Tarifas en créditos</PageHeader>
 
             <form class="flex flex-wrap items-end gap-3 rounded-xl border p-4" @submit.prevent="saveValue">
                 <div class="grid gap-1">
